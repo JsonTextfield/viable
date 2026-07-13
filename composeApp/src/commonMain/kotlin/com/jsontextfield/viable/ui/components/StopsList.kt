@@ -42,7 +42,7 @@ fun StopsList(
         },
         state = listState,
         contentPadding = PaddingValues(
-            bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+            bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 100.dp
         )
     ) {
         itemsIndexed(stops, key = { _, stop -> stop.id }) { index, stop ->

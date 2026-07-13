@@ -18,3 +18,4 @@ local.properties
 /iosApp/iosApp/ApiKey.swift
 /iosApp/Pods/
 /composeApp/src/androidMain/res/values/google_maps_api_key.xml
+/composeApp/src/androidMain/res/values/app_ad_id.xml

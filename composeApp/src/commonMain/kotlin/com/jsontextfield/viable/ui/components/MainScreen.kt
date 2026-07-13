@@ -28,7 +28,7 @@ import kotlin.math.max
 @Composable
 fun MainScreen(
     viableState: ViableState,
-    timeRemaining: Int,
+    timeRemaining: () -> Int,
     onTrainSelected: (Train?) -> Unit,
     onStopSelected: (Stop?) -> Unit,
     isPortrait: Boolean = true,
@@ -62,6 +62,9 @@ fun MainScreen(
                     },
                 )
             },
+            bottomBar = {
+                BannerAd()
+            }
         ) { innerPadding ->
             Column(
                 modifier = Modifier.padding(
@@ -104,7 +107,7 @@ fun MainScreen(
             Row {
                 Column(
                     Modifier
-                        .weight(1f)
+                        .weight(5/12f)
                         .padding(
                             top = innerPadding.calculateTopPadding(),
                         )
@@ -119,9 +122,11 @@ fun MainScreen(
                         selectedStation = selectedStation,
                         listState = listState,
                         onItemClick = onStopSelected,
+                        modifier = Modifier.weight(1f)
                     )
+                    BannerAd()
                 }
-                Box(Modifier.weight(2f)) {
+                Box(Modifier.weight(7/12f)) {
                     ViableMap(
                         shouldMoveCamera = shouldMoveCamera,
                         selectedTrain = selectedTrain,

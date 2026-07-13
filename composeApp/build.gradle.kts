@@ -65,6 +65,8 @@ kotlin {
             // Jetpack Glance
             implementation(libs.androidx.glance.appwidget)
             implementation(libs.androidx.glance.material3)
+
+            implementation("com.google.android.gms:play-services-ads:25.2.0")
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
