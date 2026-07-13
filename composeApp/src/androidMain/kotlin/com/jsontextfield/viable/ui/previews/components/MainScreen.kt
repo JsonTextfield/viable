@@ -10,7 +10,7 @@ import com.jsontextfield.viable.ui.components.MainScreen
 private fun MainScreenPreview() {
     MainScreen(
         viableState = ViableState(),
-        timeRemaining = 14000,
+        timeRemaining = { 14000 },
         onTrainSelected = { },
         onStopSelected = { },
         isPortrait = true

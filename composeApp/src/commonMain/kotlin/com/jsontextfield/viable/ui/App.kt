@@ -19,7 +19,7 @@ fun App() {
             isPortrait = getScreenWidthDp() < 600.dp,
             onTrainSelected = viewModel::onTrainSelected,
             onStopSelected = viewModel::onStopSelected,
-            timeRemaining = timeRemaining,
+            timeRemaining = { timeRemaining },
         )
     }
 }
