@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -17,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.data.model.Stop
@@ -63,7 +67,14 @@ fun MainScreen(
                 )
             },
             bottomBar = {
-                BannerAd()
+                BannerAd(
+                    modifier = Modifier.fillMaxWidth().padding(
+                        start = WindowInsets.safeDrawing.asPaddingValues()
+                            .calculateStartPadding(LayoutDirection.Ltr),
+                        bottom = WindowInsets.safeDrawing.asPaddingValues()
+                            .calculateBottomPadding(),
+                    )
+                )
             }
         ) { innerPadding ->
             Column(
@@ -74,7 +85,7 @@ fun MainScreen(
                 )
             ) {
                 Box(
-                    modifier = Modifier.weight(.5f),
+                    modifier = Modifier.weight(5/12f),
                 ) {
                     ViableMap(
                         shouldMoveCamera = shouldMoveCamera,
@@ -96,37 +107,45 @@ fun MainScreen(
                 StopsList(
                     stops = selectedTrain?.stops ?: emptyList(),
                     selectedStation = selectedStation,
-                    modifier = Modifier.weight(.3f),
+                    modifier = Modifier.weight(7/12f),
                     listState = listState,
                     onItemClick = onStopSelected
                 )
             }
         }
     } else {
+        val screenWidth = LocalWindowInfo.current.containerDpSize.width
         Scaffold { innerPadding ->
             Row {
                 Column(
                     Modifier
-                        .weight(5/12f)
-                        .padding(
-                            top = innerPadding.calculateTopPadding(),
-                        )
+                        .widthIn(min = 320.dp, max = 400.dp)
+                        .width(screenWidth / 4)
+                        .padding(top = innerPadding.calculateTopPadding())
                 ) {
                     TrainComboBox(
                         items = trains,
                         selectedItem = selectedTrain,
                         onItemSelected = onTrainSelected,
                     )
-                    StopsList(
-                        stops = selectedTrain?.stops ?: emptyList(),
-                        selectedStation = selectedStation,
-                        listState = listState,
-                        onItemClick = onStopSelected,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BannerAd()
+                    Box(modifier = Modifier.weight(1f)) {
+                        StopsList(
+                            stops = selectedTrain?.stops ?: emptyList(),
+                            selectedStation = selectedStation,
+                            listState = listState,
+                            onItemClick = onStopSelected,
+                        )
+                        BannerAd(
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(
+                                start = WindowInsets.safeDrawing.asPaddingValues()
+                                    .calculateStartPadding(LayoutDirection.Ltr),
+                                bottom = WindowInsets.safeDrawing.asPaddingValues()
+                                    .calculateBottomPadding(),
+                            )
+                        )
+                    }
                 }
-                Box(Modifier.weight(7/12f)) {
+                Box(Modifier.fillMaxWidth()) {
                     ViableMap(
                         shouldMoveCamera = shouldMoveCamera,
                         selectedTrain = selectedTrain,
