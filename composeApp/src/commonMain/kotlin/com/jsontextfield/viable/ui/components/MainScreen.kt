@@ -23,9 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.jsontextfield.viable.data.model.Stop
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.ui.ViableState
+import com.jsontextfield.viable.ui.model.Stop
+import com.jsontextfield.viable.ui.model.Train
 import kotlin.math.max
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,7 +49,7 @@ fun MainScreen(
             // Initial stop selection
             if (selectedStation == null) {
                 train.nextStop?.let(onStopSelected)
-                listState.scrollToItem(max(0, train.stops.indexOfFirst { it == train.nextStop }))
+                listState.scrollToItem(max(0, train.times?.indexOfFirst { it == train.nextStop } ?: 0))
             }
         }
     }
@@ -105,7 +105,8 @@ fun MainScreen(
                     )
                 }
                 StopsList(
-                    stops = selectedTrain?.stops ?: emptyList(),
+                    stops = selectedTrain?.times ?: emptyList(),
+                    alerts = selectedTrain?.alerts ?: emptyList(),
                     selectedStation = selectedStation,
                     modifier = Modifier.weight(7/12f),
                     listState = listState,
@@ -130,7 +131,8 @@ fun MainScreen(
                     )
                     Box(modifier = Modifier.weight(1f)) {
                         StopsList(
-                            stops = selectedTrain?.stops ?: emptyList(),
+                            stops = selectedTrain?.times ?: emptyList(),
+                            alerts = selectedTrain?.alerts ?: emptyList(),
                             selectedStation = selectedStation,
                             listState = listState,
                             onItemClick = onStopSelected,

@@ -9,8 +9,8 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextDefaults
 import com.jsontextfield.viable.R
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.replaceHtmlEntities
+import com.jsontextfield.viable.ui.model.Train
 
 @Composable
 fun WidgetTrainListItem(
@@ -28,18 +28,18 @@ fun WidgetTrainListItem(
         )
         Text(
             text = when {
-                train.arrived -> {
+                train.arrived == true -> {
                     context.getString(R.string.arrived)
                 }
 
                 train.nextStop != null -> {
                     context.getString(
-                        R.string.next_stop, train.nextStop.name,
-                        train.nextStop.eta.replaceHtmlEntities(),
+                        R.string.next_stop, train.nextStop.name.orEmpty(),
+                        train.nextStop.eta.orEmpty().replaceHtmlEntities(),
                     )
                 }
 
-                train.departed -> {
+                train.departed == true -> {
                     context.getString(R.string.departed)
                 }
 

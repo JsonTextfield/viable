@@ -4,8 +4,9 @@ package com.jsontextfield.viable.ui
 
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.data.repositories.ITrainRepository
+import com.jsontextfield.viable.network.model.TrainApiModel
+import com.jsontextfield.viable.ui.model.Train
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -28,7 +29,7 @@ class ViableViewModelTest {
         Dispatchers.setMain(StandardTestDispatcher())
 
         viableViewModel = ViableViewModel(repo = object : ITrainRepository {
-            override suspend fun getTrains(): List<Train> {
+            override suspend fun getTrains(): List<TrainApiModel> {
                 return emptyList()
             }
 

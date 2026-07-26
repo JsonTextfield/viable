@@ -2,9 +2,10 @@ package com.jsontextfield.viable.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jsontextfield.viable.data.model.Stop
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.data.repositories.ITrainRepository
+import com.jsontextfield.viable.network.model.toUiModel
+import com.jsontextfield.viable.ui.model.Stop
+import com.jsontextfield.viable.ui.model.Train
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,7 @@ class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
             while (true) {
                 if (timeRemaining.value <= 0) {
                     try {
-                        val data = repo.getTrains()
+                        val data = repo.getTrains().map { it.toUiModel() }
                         _viableState.update {
                             it.copy(trains = data)
                         }
@@ -82,7 +83,7 @@ class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
         viewModelScope.launch {
             _viableState.update {
                 it.copy(
-                    selectedStation = stop?.let { repo.getStation(it.id) }
+                    selectedStation = stop?.let { s -> repo.getStation(s.code.orEmpty()) }
                 )
             }
         }

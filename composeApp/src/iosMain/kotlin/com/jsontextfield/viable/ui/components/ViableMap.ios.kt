@@ -23,8 +23,8 @@ import cocoapods.GoogleMaps.animateToCameraPosition
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.data.database.toNSData
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.replaceHtmlEntities
+import com.jsontextfield.viable.ui.model.Train
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -116,9 +116,9 @@ actual fun ViableMap(
                     )
                     setTitle(selectedTrain.name)
                     setSnippet(
-                        if (!train.departed) {
+                        if (train.departed == false) {
                             getString(Res.string.departed)
-                        } else if (train.arrived) {
+                        } else if (train.arrived == true) {
                             getString(Res.string.arrived)
                         } else {
                             getString(

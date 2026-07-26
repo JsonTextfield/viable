@@ -1,6 +1,6 @@
 package com.jsontextfield.viable.network
 
-import com.jsontextfield.viable.data.model.Train
+import com.jsontextfield.viable.network.model.TrainApiModel
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -36,15 +36,15 @@ class TrainService {
         }
     }
     @Throws(IOException::class, CancellationException::class)
-    suspend fun getTrains(): List<Train> {
+    suspend fun getTrains(): List<TrainApiModel> {
         val url = "https://tsimobile.viarail.ca/data/allData.json"
         try {
             val response = client.get(url)
             return if (response.status == HttpStatusCode.OK) {
-                response.body<Map<String, Train>>().map {
+                response.body<Map<String, TrainApiModel>>().map {
                     it.value.copy(number = it.key)
                 }.sortedBy {
-                    it.routeNumber.toIntOrNull() ?: 0
+                    it.number?.toIntOrNull() ?: 0
                 }
             } else {
                 emptyList()

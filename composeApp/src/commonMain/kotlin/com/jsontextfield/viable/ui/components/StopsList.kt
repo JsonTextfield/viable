@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -23,12 +24,14 @@ import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.data.database.entities.Station
-import com.jsontextfield.viable.data.model.Stop
+import com.jsontextfield.viable.ui.model.Alert
+import com.jsontextfield.viable.ui.model.Stop
 
 @Composable
 fun StopsList(
     modifier: Modifier = Modifier,
     selectedStation: Station? = null,
+    alerts: List<Alert> = emptyList(),
     stops: List<Stop> = emptyList(),
     listState: LazyListState = rememberLazyListState(),
     onItemClick: (Stop) -> Unit = {},
@@ -36,7 +39,7 @@ fun StopsList(
     LazyColumn(
         modifier = modifier.semantics {
             collectionInfo = CollectionInfo(
-                rowCount = stops.size,
+                rowCount = stops.size + alerts.size,
                 columnCount = 1
             )
         },
@@ -45,13 +48,42 @@ fun StopsList(
             bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 100.dp
         )
     ) {
-        itemsIndexed(stops, key = { _, stop -> stop.id }) { index, stop ->
+        if (alerts.isNotEmpty()) {
+            item {
+                Text(
+                    "Alerts",
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
+            itemsIndexed(alerts) { _, alert ->
+                Text(
+                    text = alert.header?.en ?: "",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .padding(8.dp),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+
+        item {
+            Text(
+                "Stops",
+                modifier = Modifier.padding(12.dp),
+                style = MaterialTheme.typography.titleSmall
+            )
+        }
+        itemsIndexed(stops, key = { _, stop -> stop.code ?: "" }) { index, stop ->
             StopListItem(
                 stop,
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        if (stop.id == selectedStation?.code) {
+                        if (stop.code == selectedStation?.code) {
                             MaterialTheme.colorScheme.primaryContainer
                         } else {
                             MaterialTheme.colorScheme.surface
@@ -62,7 +94,7 @@ fun StopsList(
                     .padding(12.dp)
                     .semantics {
                         collectionItemInfo = CollectionItemInfo(
-                            rowIndex = index,
+                            rowIndex = index + if (alerts.isNotEmpty()) alerts.size + 1 else 0,
                             columnIndex = 1,
                             rowSpan = 1,
                             columnSpan = 1,

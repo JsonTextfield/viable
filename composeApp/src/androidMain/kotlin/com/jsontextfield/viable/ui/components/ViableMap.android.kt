@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
@@ -29,7 +30,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.jsontextfield.viable.R
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
-import com.jsontextfield.viable.data.model.Train
+import com.jsontextfield.viable.ui.model.Train
 import org.apache.commons.text.StringEscapeUtils
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
@@ -99,12 +100,12 @@ actual fun ViableMap(
             )
             if (train.hasLocation) {
                 Marker(
-                    state = MarkerState(position = LatLng(train.lat!!, train.lng!!)),
+                    state = remember { MarkerState(position = LatLng(train.lat!!, train.lng!!)) },
                     title = selectedTrain.name,
                     icon = BitmapDescriptorFactory.fromAsset("train.png"),
-                    snippet = if (!train.departed) {
+                    snippet = if (train.departed == false) {
                         stringResource(Res.string.departed)
-                    } else if (train.arrived) {
+                    } else if (train.arrived == true) {
                         stringResource(Res.string.arrived)
                     } else {
                         stringResource(
@@ -118,8 +119,8 @@ actual fun ViableMap(
         selectedStation?.let {
             Marker(
                 icon = BitmapDescriptorFactory.fromAsset("station.png"),
-                state = MarkerState(position = LatLng(it.lat, it.lon)),
-                title = selectedTrain?.stops?.firstOrNull { stop -> stop.id == it.code }?.name.orEmpty(),
+                state = remember { MarkerState(position = LatLng(it.lat, it.lon)) },
+                title = selectedTrain?.times?.firstOrNull { stop -> stop.code == it.code }?.name.orEmpty(),
             )
         }
     }

@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.LayoutDirection
-import com.jsontextfield.viable.data.model.Stop
 import com.jsontextfield.viable.replaceHtmlEntities
+import com.jsontextfield.viable.ui.model.Stop
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.arrives_in
@@ -27,7 +27,7 @@ fun StopListItem(
         modifier = modifier
     ) {
         Text(
-            stop.name,
+            stop.name.orEmpty(),
             modifier = Modifier.padding(
                 start = WindowInsets.safeDrawing.asPaddingValues()
                     .calculateStartPadding(LayoutDirection.Ltr),
@@ -39,7 +39,7 @@ fun StopListItem(
             } else {
                 stringResource(
                     Res.string.arrives_in,
-                    stop.eta.replaceHtmlEntities(),
+                    stop.eta.orEmpty().replaceHtmlEntities(),
                 )
             },
             modifier = Modifier.padding(

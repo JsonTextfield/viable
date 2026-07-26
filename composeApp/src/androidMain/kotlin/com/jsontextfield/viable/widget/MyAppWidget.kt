@@ -22,9 +22,10 @@ import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.padding
 import com.jsontextfield.viable.R
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.network.TrainService
+import com.jsontextfield.viable.network.model.toUiModel
 import com.jsontextfield.viable.ui.MainActivity
+import com.jsontextfield.viable.ui.model.Train
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -42,7 +43,7 @@ class MyAppWidget : GlanceAppWidget() {
                 val trainService = remember { TrainService() }
                 LaunchedEffect(Unit) {
                     while (isActive){
-                        trains = trainService.getTrains()
+                        trains = trainService.getTrains().map { it.toUiModel() }
                         delay(30_000)
                     }
                 }

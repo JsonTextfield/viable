@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import com.jsontextfield.viable.data.model.Train
 import com.jsontextfield.viable.replaceHtmlEntities
+import com.jsontextfield.viable.ui.model.Train
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.arrived
@@ -41,18 +41,18 @@ fun TrainListItem(
         Text(train.name)
         Text(
             when {
-                train.arrived -> {
+                train.arrived == true -> {
                     stringResource(Res.string.arrived)
                 }
 
                 train.nextStop != null -> {
                     stringResource(
-                        Res.string.next_stop, train.nextStop?.name.orEmpty(),
+                        Res.string.next_stop, train.nextStop.name.orEmpty(),
                         train.nextStop?.eta.orEmpty().replaceHtmlEntities(),
                     )
                 }
 
-                train.departed -> {
+                train.departed == true -> {
                     stringResource(Res.string.departed)
                 }
 
