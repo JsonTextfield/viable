@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.ui.ViableState
 import com.jsontextfield.viable.ui.model.Stop
 import com.jsontextfield.viable.ui.model.Train
-import kotlin.math.max
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +48,7 @@ fun MainScreen(
             // Initial stop selection
             if (selectedStation == null) {
                 train.nextStop?.let(onStopSelected)
-                listState.scrollToItem(max(0, train.times?.indexOfFirst { it == train.nextStop } ?: 0))
+                //listState.scrollToItem(max(0, train.times?.indexOfFirst { it == train.nextStop } ?: 0))
             }
         }
     }

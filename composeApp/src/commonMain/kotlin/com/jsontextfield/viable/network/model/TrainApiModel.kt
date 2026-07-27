@@ -25,8 +25,8 @@ data class TrainApiModel(
 ) {
     @Serializable
     data class Time(
+        val code: String,
         val station: String? = null,
-        val code: String? = null,
         val tz: String? = null,
         val estimated: String? = null,
         val scheduled: String? = null,
@@ -73,6 +73,7 @@ fun TrainApiModel.toUiModel(): Train {
 
 fun TrainApiModel.Time.toUiModel(): Stop {
     return Stop(
+        code = code,
         name = station,
         estimated = estimated,
         scheduled = scheduled,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,13 +49,10 @@ actual fun ViableMap(
     val context = LocalContext.current
     val cameraPositionState = rememberCameraPositionState()
     LaunchedEffect(selectedTrain) {
-        if (shouldMoveCamera && selectedTrain?.hasLocation == true) {
+        if (selectedTrain?.lat != null && selectedTrain.lng != null && shouldMoveCamera) {
             cameraPositionState.animate(
                 CameraUpdateFactory.newLatLng(
-                    LatLng(
-                        selectedTrain.lat!!,
-                        selectedTrain.lng!!
-                    )
+                    LatLng(selectedTrain.lat, selectedTrain.lng)
                 )
             )
         }
@@ -98,11 +94,11 @@ actual fun ViableMap(
                 points = routeLine.map { LatLng(it.lat, it.lon) },
                 color = MaterialTheme.colorScheme.primary,
             )
-            if (train.hasLocation) {
+            if (train.lat != null && train.lng != null) {
                 Marker(
-                    state = remember { MarkerState(position = LatLng(train.lat!!, train.lng!!)) },
-                    title = selectedTrain.name,
+                    state = MarkerState(position = LatLng(train.lat, train.lng)),
                     icon = BitmapDescriptorFactory.fromAsset("train.png"),
+                    title = selectedTrain.name,
                     snippet = if (train.departed == false) {
                         stringResource(Res.string.departed)
                     } else if (train.arrived == true) {
@@ -116,11 +112,11 @@ actual fun ViableMap(
                 )
             }
         }
-        selectedStation?.let {
+        selectedStation?.let { station ->
             Marker(
+                state = MarkerState(position = LatLng(station.lat, station.lon)),
                 icon = BitmapDescriptorFactory.fromAsset("station.png"),
-                state = remember { MarkerState(position = LatLng(it.lat, it.lon)) },
-                title = selectedTrain?.times?.firstOrNull { stop -> stop.code == it.code }?.name.orEmpty(),
+                title = selectedTrain?.times?.firstOrNull { stop -> stop.code == station.code }?.name.orEmpty(),
             )
         }
     }

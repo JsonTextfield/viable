@@ -6,6 +6,8 @@ import com.jsontextfield.viable.data.repositories.ITrainRepository
 import com.jsontextfield.viable.network.model.toUiModel
 import com.jsontextfield.viable.ui.model.Stop
 import com.jsontextfield.viable.ui.model.Train
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 
 class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
@@ -70,7 +73,9 @@ class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
                     shouldMoveCamera = selectedTrainChanged,
                     selectedStation = if (selectedTrainChanged) null else it.selectedStation,
                     routeLine = if (selectedTrainChanged && train != null) {
-                        repo.getLine(train.routeNumber)
+                        withContext(Dispatchers.IO) {
+                            repo.getLine(train.routeNumber)
+                        }
                     } else {
                         it.routeLine
                     },

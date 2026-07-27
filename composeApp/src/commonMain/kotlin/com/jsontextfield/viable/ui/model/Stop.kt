@@ -1,8 +1,11 @@
 package com.jsontextfield.viable.ui.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class Stop(
+    val code: String,
     val name: String? = null,
-    val code: String? = null,
     val estimated: String? = null,
     val scheduled: String? = null,
     val eta: String? = null,

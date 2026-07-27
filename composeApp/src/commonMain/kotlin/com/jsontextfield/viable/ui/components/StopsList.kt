@@ -3,11 +3,13 @@ package com.jsontextfield.viable.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -26,6 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.model.Alert
 import com.jsontextfield.viable.ui.model.Stop
+import org.jetbrains.compose.resources.stringResource
+import viable.composeapp.generated.resources.Res
+import viable.composeapp.generated.resources.alerts
+import viable.composeapp.generated.resources.stops
 
 @Composable
 fun StopsList(
@@ -51,57 +57,57 @@ fun StopsList(
         if (alerts.isNotEmpty()) {
             item {
                 Text(
-                    "Alerts",
+                    text = stringResource(Res.string.alerts),
                     modifier = Modifier.padding(12.dp),
                     style = MaterialTheme.typography.titleSmall
                 )
             }
-            itemsIndexed(alerts) { _, alert ->
-                Text(
-                    text = alert.header?.en ?: "",
+            itemsIndexed(alerts, key = { index, alert -> index }) { index, alert ->
+                if (index > 0) {
+                    Spacer(modifier = Modifier.size(4.dp))
+                }
+                AlertListItem(
+                    alert,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp)
                         .background(MaterialTheme.colorScheme.errorContainer)
-                        .padding(8.dp),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    style = MaterialTheme.typography.bodySmall
+                        .padding(12.dp),
                 )
             }
         }
-
-        item {
-            Text(
-                "Stops",
-                modifier = Modifier.padding(12.dp),
-                style = MaterialTheme.typography.titleSmall
-            )
-        }
-        itemsIndexed(stops, key = { _, stop -> stop.code ?: "" }) { index, stop ->
-            StopListItem(
-                stop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        if (stop.code == selectedStation?.code) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surface
-                        }
-                    )
-                    .alpha(if (stop.eta != "ARR") 1f else 0.5f)
-                    .clickable { onItemClick(stop) }
-                    .padding(12.dp)
-                    .semantics {
-                        collectionItemInfo = CollectionItemInfo(
-                            rowIndex = index + if (alerts.isNotEmpty()) alerts.size + 1 else 0,
-                            columnIndex = 1,
-                            rowSpan = 1,
-                            columnSpan = 1,
+        if (stops.isNotEmpty()) {
+            item {
+                Text(
+                    text = stringResource(Res.string.stops),
+                    modifier = Modifier.padding(12.dp),
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
+            itemsIndexed(stops, key = { _, stop -> stop.code }) { index, stop ->
+                StopListItem(
+                    stop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            if (stop.code == selectedStation?.code) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            }
                         )
-                    }
-                    .animateItem(),
-            )
+                        .alpha(if (stop.eta != "ARR") 1f else 0.5f)
+                        .clickable { onItemClick(stop) }
+                        .padding(12.dp)
+                        .semantics {
+                            collectionItemInfo = CollectionItemInfo(
+                                rowIndex = index + if (alerts.isNotEmpty()) alerts.size + 1 else 0,
+                                columnIndex = 1,
+                                rowSpan = 1,
+                                columnSpan = 1,
+                            )
+                        }
+                        .animateItem(),
+                )
+            }
         }
     }
 }
