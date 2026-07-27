@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalComposeUiApi::class)
+
 package com.jsontextfield.viable.ui.components
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -6,7 +8,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
+import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import cocoapods.GoogleMaps.GMSCameraPosition
 import cocoapods.GoogleMaps.GMSMapStyle
@@ -18,8 +23,8 @@ import cocoapods.GoogleMaps.animateToCameraPosition
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.data.database.toNSData
-import com.jsontextfield.viable.data.model.Train
-import com.jsontextfield.viable.data.model.replaceHtmlEntities
+import com.jsontextfield.viable.replaceHtmlEntities
+import com.jsontextfield.viable.ui.model.Train
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -111,9 +116,9 @@ actual fun ViableMap(
                     )
                     setTitle(selectedTrain.name)
                     setSnippet(
-                        if (!train.departed) {
+                        if (train.departed == false) {
                             getString(Res.string.departed)
-                        } else if (train.arrived) {
+                        } else if (train.arrived == true) {
                             getString(Res.string.arrived)
                         } else {
                             getString(
@@ -127,7 +132,7 @@ actual fun ViableMap(
 
             route.apply {
                 val path = GMSMutablePath()
-                routeLine.forEach { shape ->
+                for (shape in routeLine) {
                     path.addLatitude(shape.lat, shape.lon)
                 }
                 setPath(path)
@@ -149,5 +154,8 @@ actual fun ViableMap(
     UIKitView(
         modifier = modifier.fillMaxSize(),
         factory = { mapView },
+        properties = UIKitInteropProperties(
+            interactionMode = UIKitInteropInteractionMode.NonCooperative
+        )
     )
 }

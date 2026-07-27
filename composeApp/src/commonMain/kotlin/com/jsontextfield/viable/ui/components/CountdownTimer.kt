@@ -16,18 +16,23 @@ import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 fun CountdownTimer(
-    timeRemaining: Int,
+    timeRemaining: () -> Int,
     modifier: Modifier = Modifier,
 ) {
+    val maxTime = 30_000
+    val timeRemaining = timeRemaining()
     val progress by animateFloatAsState(
-        targetValue = timeRemaining.toFloat() / 30_000,
+        targetValue = timeRemaining.toFloat() / maxTime,
         animationSpec = tween(
-            durationMillis = if (timeRemaining == 30_000) 100 else 1100,
+            durationMillis = if (timeRemaining == maxTime) 100 else 1100,
             easing = LinearEasing
         )
     )
-    Box(modifier = modifier.clearAndSetSemantics {  }, contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(progress = { progress },)
-        Text((timeRemaining / 1000).toString(), style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+    Box(modifier = modifier.clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(progress = { progress })
+        Text(
+            (timeRemaining / 1000).toString(),
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+        )
     }
 }

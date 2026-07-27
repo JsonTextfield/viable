@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
-import com.jsontextfield.viable.data.model.Train
+import com.jsontextfield.viable.ui.model.Train
 
 @Composable
 expect fun ViableMap(

@@ -17,6 +17,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.JointType
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.RoundCap
 import com.google.maps.android.compose.GoogleMap
@@ -28,7 +29,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.jsontextfield.viable.R
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
-import com.jsontextfield.viable.data.model.Train
+import com.jsontextfield.viable.ui.model.Train
 import org.apache.commons.text.StringEscapeUtils
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
@@ -48,13 +49,10 @@ actual fun ViableMap(
     val context = LocalContext.current
     val cameraPositionState = rememberCameraPositionState()
     LaunchedEffect(selectedTrain) {
-        if (shouldMoveCamera && selectedTrain?.hasLocation == true) {
+        if (selectedTrain?.lat != null && selectedTrain.lng != null && shouldMoveCamera) {
             cameraPositionState.animate(
                 CameraUpdateFactory.newLatLng(
-                    LatLng(
-                        selectedTrain.lat!!,
-                        selectedTrain.lng!!
-                    )
+                    LatLng(selectedTrain.lat, selectedTrain.lng)
                 )
             )
         }
@@ -70,6 +68,16 @@ actual fun ViableMap(
             } else {
                 null
             },
+            latLngBoundsForCameraTarget = if (routeLine.isNotEmpty()) {
+                LatLngBounds.builder().run {
+                    for (shape in routeLine) {
+                        include(LatLng(shape.lat, shape.lon))
+                    }
+                    build()
+                }
+            } else {
+                null
+            }
         ),
         contentPadding = PaddingValues(
             bottom = if (isPortrait) 0.dp else WindowInsets.safeDrawing.asPaddingValues()
@@ -86,14 +94,14 @@ actual fun ViableMap(
                 points = routeLine.map { LatLng(it.lat, it.lon) },
                 color = MaterialTheme.colorScheme.primary,
             )
-            if (train.hasLocation) {
+            if (train.lat != null && train.lng != null) {
                 Marker(
-                    state = MarkerState(position = LatLng(train.lat!!, train.lng!!)),
-                    title = selectedTrain.name,
+                    state = MarkerState(position = LatLng(train.lat, train.lng)),
                     icon = BitmapDescriptorFactory.fromAsset("train.png"),
-                    snippet = if (!train.departed) {
+                    title = selectedTrain.name,
+                    snippet = if (train.departed == false) {
                         stringResource(Res.string.departed)
-                    } else if (train.arrived) {
+                    } else if (train.arrived == true) {
                         stringResource(Res.string.arrived)
                     } else {
                         stringResource(
@@ -104,11 +112,11 @@ actual fun ViableMap(
                 )
             }
         }
-        selectedStation?.let {
+        selectedStation?.let { station ->
             Marker(
+                state = MarkerState(position = LatLng(station.lat, station.lon)),
                 icon = BitmapDescriptorFactory.fromAsset("station.png"),
-                state = MarkerState(position = LatLng(it.lat, it.lon)),
-                title = selectedTrain?.stops?.firstOrNull { stop -> stop.id == it.code }?.name.orEmpty(),
+                title = selectedTrain?.times?.firstOrNull { stop -> stop.code == station.code }?.name.orEmpty(),
             )
         }
     }

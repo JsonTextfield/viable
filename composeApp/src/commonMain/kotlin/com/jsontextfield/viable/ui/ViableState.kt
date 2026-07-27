@@ -2,7 +2,7 @@ package com.jsontextfield.viable.ui
 
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
-import com.jsontextfield.viable.data.model.Train
+import com.jsontextfield.viable.ui.model.Train
 
 data class ViableState(
     val trains: List<Train> = emptyList(),
