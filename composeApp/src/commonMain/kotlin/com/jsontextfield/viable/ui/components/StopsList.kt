@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.model.Alert
@@ -56,10 +57,13 @@ fun StopsList(
     ) {
         if (alerts.isNotEmpty()) {
             item {
-                Text(
-                    text = stringResource(Res.string.alerts),
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.titleSmall
+                SectionHeader(
+                    stringResource(Res.string.alerts), modifier = Modifier
+                        .padding(12.dp)
+                        .padding(
+                            start = WindowInsets.safeDrawing.asPaddingValues()
+                                .calculateStartPadding(LayoutDirection.Ltr),
+                        )
                 )
             }
             itemsIndexed(alerts, key = { index, alert -> index }) { index, alert ->
@@ -76,10 +80,13 @@ fun StopsList(
         }
         if (stops.isNotEmpty()) {
             item {
-                Text(
-                    text = stringResource(Res.string.stops),
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.titleSmall
+                SectionHeader(
+                    stringResource(Res.string.stops), modifier = Modifier
+                        .padding(12.dp)
+                        .padding(
+                            start = WindowInsets.safeDrawing.asPaddingValues()
+                                .calculateStartPadding(LayoutDirection.Ltr),
+                        )
                 )
             }
             itemsIndexed(stops, key = { _, stop -> stop.code }) { index, stop ->
