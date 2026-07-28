@@ -1,4 +1,4 @@
-package com.jsontextfield.viable.ui.components
+package com.jsontextfield.viable.ui.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,28 +14,46 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.jsontextfield.viable.ui.ViableState
+import com.jsontextfield.viable.ui.components.BannerAd
+import com.jsontextfield.viable.ui.components.CountdownTimer
+import com.jsontextfield.viable.ui.components.StopsList
+import com.jsontextfield.viable.ui.components.TrainComboBox
+import com.jsontextfield.viable.ui.components.ViableMap
 import com.jsontextfield.viable.ui.model.Stop
 import com.jsontextfield.viable.ui.model.Train
+import com.jsontextfield.viable.ui.viewmodels.ViableViewModel
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import viable.composeapp.generated.resources.Res
+import viable.composeapp.generated.resources.round_settings_24
+import viable.composeapp.generated.resources.settings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    viableState: ViableState,
+    viableViewModel: ViableViewModel = koinViewModel<ViableViewModel>(),
     timeRemaining: () -> Int,
     onTrainSelected: (Train?) -> Unit,
     onStopSelected: (Stop?) -> Unit,
     isPortrait: Boolean = true,
+    onNavigateToSettings: () -> Unit = {},
 ) {
+    val viableState by viableViewModel.viableState.collectAsState()
+    val settingsState by viableViewModel.settingsState.collectAsState()
     val listState = rememberLazyListState()
     val selectedTrain = viableState.selectedTrain
     val shouldMoveCamera = viableState.shouldMoveCamera
@@ -63,6 +81,14 @@ fun MainScreen(
                             onItemSelected = onTrainSelected,
                         )
                     },
+                    actions = {
+                        IconButton(onClick = onNavigateToSettings) {
+                            Icon(
+                                painterResource(Res.drawable.round_settings_24),
+                                contentDescription = stringResource(Res.string.settings),
+                            )
+                        }
+                    }
                 )
             },
             bottomBar = {
@@ -84,13 +110,14 @@ fun MainScreen(
                 )
             ) {
                 Box(
-                    modifier = Modifier.weight(5/12f),
+                    modifier = Modifier.weight(5 / 12f),
                 ) {
                     ViableMap(
                         shouldMoveCamera = shouldMoveCamera,
                         selectedTrain = selectedTrain,
                         selectedStation = selectedStation,
                         routeLine = routeLine,
+                        theme = settingsState.theme,
                     )
                     CountdownTimer(
                         timeRemaining = timeRemaining,
@@ -106,8 +133,9 @@ fun MainScreen(
                 StopsList(
                     stops = selectedTrain?.times ?: emptyList(),
                     alerts = selectedTrain?.alerts ?: emptyList(),
+                    timeFormat = settingsState.timeFormat,
                     selectedStation = selectedStation,
-                    modifier = Modifier.weight(7/12f),
+                    modifier = Modifier.weight(7 / 12f),
                     listState = listState,
                     onItemClick = onStopSelected
                 )
@@ -123,11 +151,20 @@ fun MainScreen(
                         .width(screenWidth / 4)
                         .padding(top = innerPadding.calculateTopPadding())
                 ) {
-                    TrainComboBox(
-                        items = trains,
-                        selectedItem = selectedTrain,
-                        onItemSelected = onTrainSelected,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TrainComboBox(
+                            items = trains,
+                            selectedItem = selectedTrain,
+                            onItemSelected = onTrainSelected,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = onNavigateToSettings) {
+                            Icon(
+                                painterResource(Res.drawable.round_settings_24),
+                                contentDescription = stringResource(Res.string.settings),
+                            )
+                        }
+                    }
                     Box(modifier = Modifier.weight(1f)) {
                         StopsList(
                             stops = selectedTrain?.times ?: emptyList(),
@@ -152,7 +189,8 @@ fun MainScreen(
                         selectedTrain = selectedTrain,
                         selectedStation = selectedStation,
                         routeLine = routeLine,
-                        isPortrait = false
+                        isPortrait = false,
+                        theme = settingsState.theme,
                     )
                     CountdownTimer(
                         timeRemaining = timeRemaining,

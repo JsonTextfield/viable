@@ -6,6 +6,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import com.jsontextfield.viable.ui.model.ContrastMode
+import com.jsontextfield.viable.ui.model.ThemeMode
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -249,10 +251,21 @@ val unspecified_scheme = ColorFamily(
 
 @Composable
 fun ViableTheme(
+    theme: ThemeMode = ThemeMode.DEFAULT,
+    contrast: ContrastMode = ContrastMode.NORMAL,
     content: @Composable () -> Unit
 ) {
+    val colourScheme = when {
+        theme == ThemeMode.LIGHT && contrast == ContrastMode.NORMAL -> lightScheme
+        theme == ThemeMode.DARK && contrast == ContrastMode.NORMAL -> darkScheme
+        theme == ThemeMode.LIGHT && contrast == ContrastMode.MEDIUM -> mediumContrastLightColorScheme
+        theme == ThemeMode.DARK && contrast == ContrastMode.MEDIUM -> mediumContrastDarkColorScheme
+        theme == ThemeMode.LIGHT && contrast == ContrastMode.HIGH -> highContrastLightColorScheme
+        theme == ThemeMode.DARK && contrast == ContrastMode.HIGH -> highContrastDarkColorScheme
+        else -> if (isSystemInDarkTheme()) darkScheme else lightScheme
+    }
   MaterialTheme(
-    colorScheme = if (isSystemInDarkTheme()) darkScheme else lightScheme,
+    colorScheme = colourScheme,
     content = content
   )
 }

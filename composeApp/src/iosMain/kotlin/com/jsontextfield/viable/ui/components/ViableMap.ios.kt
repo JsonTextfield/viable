@@ -24,6 +24,7 @@ import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.data.database.toNSData
 import com.jsontextfield.viable.replaceHtmlEntities
+import com.jsontextfield.viable.ui.model.ThemeMode
 import com.jsontextfield.viable.ui.model.Train
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.runBlocking
@@ -45,11 +46,12 @@ actual fun ViableMap(
     selectedTrain: Train?,
     selectedStation: Station?,
     routeLine: List<Shape>,
-    isPortrait: Boolean
+    isPortrait: Boolean,
+    theme: ThemeMode,
 ) {
 
     val (red, green, blue, alpha) = MaterialTheme.colorScheme.primary
-    val darkTheme = isSystemInDarkTheme()
+    val darkTheme = theme == ThemeMode.DARK || (theme == ThemeMode.DEFAULT && isSystemInDarkTheme())
     val mapView = remember {
         GMSMapView().apply {
             setMinZoom(5f, 15f)

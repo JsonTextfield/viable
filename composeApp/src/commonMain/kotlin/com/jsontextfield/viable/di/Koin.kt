@@ -1,10 +1,15 @@
 package com.jsontextfield.viable.di
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import com.jsontextfield.viable.data.database.IViaRailDatabase
 import com.jsontextfield.viable.data.repositories.ITrainRepository
 import com.jsontextfield.viable.data.repositories.TrainRepository
 import com.jsontextfield.viable.network.TrainService
-import com.jsontextfield.viable.ui.ViableViewModel
+import com.jsontextfield.viable.ui.viewmodels.SettingsViewModel
+import com.jsontextfield.viable.ui.viewmodels.ViableViewModel
+import okio.Path.Companion.toPath
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
@@ -29,6 +34,7 @@ val dataModule = module {
 
 val viewModelModule = module {
     viewModelOf(::ViableViewModel)
+    viewModelOf(::SettingsViewModel)
 }
 
 fun initKoin(config: KoinAppDeclaration? = null) {
@@ -42,3 +48,10 @@ fun initKoin(config: KoinAppDeclaration? = null) {
         )
     }
 }
+
+fun createDataStore(producePath: () -> String): DataStore<Preferences> =
+    PreferenceDataStoreFactory.createWithPath(
+        produceFile = { producePath().toPath() }
+    )
+
+internal const val dataStoreFileName = "viable.preferences_pb"

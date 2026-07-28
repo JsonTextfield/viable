@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.model.Alert
 import com.jsontextfield.viable.ui.model.Stop
+import com.jsontextfield.viable.ui.model.TimeFormat
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.alerts
@@ -38,6 +39,7 @@ import viable.composeapp.generated.resources.stops
 fun StopsList(
     modifier: Modifier = Modifier,
     selectedStation: Station? = null,
+    timeFormat: TimeFormat = TimeFormat.RELATIVE,
     alerts: List<Alert> = emptyList(),
     stops: List<Stop> = emptyList(),
     listState: LazyListState = rememberLazyListState(),
@@ -73,6 +75,7 @@ fun StopsList(
                 AlertListItem(
                     alert,
                     modifier = Modifier
+                        .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.errorContainer)
                         .padding(12.dp),
                 )
@@ -92,6 +95,7 @@ fun StopsList(
             itemsIndexed(stops, key = { _, stop -> stop.code }) { index, stop ->
                 StopListItem(
                     stop,
+                    timeFormat = timeFormat,
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
@@ -111,8 +115,8 @@ fun StopsList(
                                 rowSpan = 1,
                                 columnSpan = 1,
                             )
-                        }
-                        .animateItem(),
+                        },
+                    isSelected = stop.code == selectedStation?.code,
                 )
             }
         }

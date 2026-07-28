@@ -82,6 +82,7 @@ fun TrainApiModel.Time.toUiModel(): Stop {
         diffMin = diffMin,
         arrival = arrival?.toUiModel(),
         departure = departure?.toUiModel(),
+        timeZone = tz,
     )
 }
 
