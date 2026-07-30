@@ -2,6 +2,7 @@
     <string name="app_name">Viable</string>
     <string name="departed">Parti</string>
     <string name="arrives_in">Arrivée: %1$s</string>
+    <string name="local_time">L'heure locale á %1$s: %2$s</string>
     <string name="awaiting_departure">En attente de départ</string>
     <string name="arrived">Arrivé</string>
     <string name="next_stop">Prochain arrêt: %1$s dans %2$s</string>

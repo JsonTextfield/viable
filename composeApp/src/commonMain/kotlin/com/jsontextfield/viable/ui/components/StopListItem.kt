@@ -1,5 +1,6 @@
 package com.jsontextfield.viable.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -18,6 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.arrives_in
 import viable.composeapp.generated.resources.departed
+import viable.composeapp.generated.resources.local_time
 
 @Composable
 fun StopListItem(
@@ -27,7 +29,8 @@ fun StopListItem(
     isSelected: Boolean = false,
 ) {
     Column(
-        modifier = modifier
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             stop.name.orEmpty(),
@@ -47,7 +50,11 @@ fun StopListItem(
             } else {
                 stringResource(
                     Res.string.arrives_in,
-                    stop.getEstimatedTime(timeFormat).orEmpty().replaceHtmlEntities(),
+                    when (timeFormat) {
+                        TimeFormat.TWELVE_HOUR -> stop.estimatedTwelveHourTime ?: stop.eta
+                        TimeFormat.TWENTY_FOUR_HOUR -> stop.estimatedTwentyFourHourTime ?: stop.eta
+                        TimeFormat.RELATIVE -> stop.eta
+                    }.orEmpty().replaceHtmlEntities(),
                 )
             },
             modifier = Modifier.padding(
@@ -61,10 +68,15 @@ fun StopListItem(
                 MaterialTheme.colorScheme.onSurface
             },
         )
-        if (stop.timeZone != null && stop.eta != "ARR") {
-            stop.getEstimatedLocalTime(timeFormat)?.let { localTime ->
+        if (stop.eta != "ARR") {
+            val estimatedLocalTime = when (timeFormat) {
+                TimeFormat.TWELVE_HOUR -> stop.estimatedLocalTwelveHourTime
+                TimeFormat.TWENTY_FOUR_HOUR -> stop.estimatedLocalTwentyFourHourTime
+                TimeFormat.RELATIVE -> null
+            }
+            estimatedLocalTime?.let { localTime ->
                 Text(
-                    text = "${stop.name} time: $localTime",
+                    text = stringResource(Res.string.local_time, stop.name.orEmpty(), localTime),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.onPrimaryContainer

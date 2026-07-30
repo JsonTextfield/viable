@@ -1,11 +1,14 @@
 package com.jsontextfield.viable.ui.model
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.DateTimeComponents
+import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.parse
 import kotlinx.datetime.toLocalDateTime
@@ -24,82 +27,67 @@ data class Stop(
     val departure: Schedule? = null,
     val timeZone: String? = null,
 ) {
-    fun getEstimatedLocalTime(timeFormat: TimeFormat): String? {
-        if (estimated == null || timeZone == null) return null
-        try {
-            val localDateTime = Instant
-                .parse(estimated, DateTimeComponents.Formats.ISO_DATE_TIME_OFFSET)
-                .toLocalDateTime(TimeZone.of(timeZone))
-            if (timeFormat == TimeFormat.TWENTY_FOUR_HOUR) {
-                return localDateTime.format(
-                    LocalDateTime.Format {
-                        day()
-                        char(' ')
-                        monthName(MonthNames.ENGLISH_ABBREVIATED)
-                        chars(", ")
-                        hour()
-                        char(':')
-                        minute()
-                    }
-                )
-            } else {
-                return localDateTime
-                    .format(
-                        LocalDateTime.Format {
-                            day()
-                            char(' ')
-                            monthName(MonthNames.ENGLISH_ABBREVIATED)
-                            chars(", ")
-                            amPmHour()
-                            char(':')
-                            minute()
-                            char(' ')
-                            amPmMarker("AM", "PM")
-                        }
-                    )
-            }
+    val estimatedLocalTwelveHourTime: String?
+        get() = getEstimatedTimeInstant()?.toLocalDateTime(TimeZone.of(timeZone ?: return null))?.format(twelveHourFormat)
+    val estimatedLocalTwentyFourHourTime: String?
+        get() = getEstimatedTimeInstant()?.toLocalDateTime(TimeZone.of(timeZone ?: return null))?.format(twentyFourHourFormat)
+    val estimatedTwelveHourTime: String?
+        get() = getEstimatedTimeInstant()?.toLocalDateTime(TimeZone.currentSystemDefault())?.format(twelveHourFormat)
+    val estimatedTwentyFourHourTime: String?
+        get() = getEstimatedTimeInstant()?.toLocalDateTime(TimeZone.currentSystemDefault())?.format(twentyFourHourFormat)
+
+    private fun getEstimatedTimeInstant(): Instant? {
+        return try {
+            Instant.parse(estimated ?: return null, DateTimeComponents.Formats.ISO_DATE_TIME_OFFSET)
         } catch (_: IllegalArgumentException) {
+            null
         }
-        return null
     }
-    fun getEstimatedTime(timeFormat: TimeFormat): String? {
-        if (estimated == null || timeFormat == TimeFormat.RELATIVE) {
-            return eta
-        }
-        try {
-            val localDateTime = Instant
-                .parse(estimated, DateTimeComponents.Formats.ISO_DATE_TIME_OFFSET)
-                .toLocalDateTime(TimeZone.currentSystemDefault())
-            if (timeFormat == TimeFormat.TWENTY_FOUR_HOUR) {
-                return localDateTime.format(
-                    LocalDateTime.Format {
-                        day()
-                        char(' ')
-                        monthName(MonthNames.ENGLISH_ABBREVIATED)
-                        chars(", ")
-                        hour()
-                        char(':')
-                        minute()
-                    }
-                )
-            } else {
-                return localDateTime
-                    .format(
-                        LocalDateTime.Format {
-                            day()
-                            char(' ')
-                            monthName(MonthNames.ENGLISH_ABBREVIATED)
-                            chars(", ")
-                            amPmHour()
-                            char(':')
-                            minute()
-                            char(' ')
-                            amPmMarker("AM", "PM")
-                        }
-                    )
+
+    companion object {
+        private val frenchMonthNames = MonthNames(
+            "janv.",
+            "févr.",
+            "mars",
+            "avr.",
+            "mai",
+            "juin",
+            "juil.",
+            "août",
+            "sept.",
+            "oct.",
+            "nov.",
+            "déc."
+        )
+        private val twentyFourHourFormat: DateTimeFormat<LocalDateTime>
+            get() = LocalDateTime.Format {
+                day()
+                char(' ')
+                if (Locale.current.language.contains("fr")) {
+                    monthName(frenchMonthNames)
+                } else {
+                    monthName(MonthNames.ENGLISH_ABBREVIATED)
+                }
+                chars(", ")
+                hour()
+                char(':')
+                minute()
             }
-        } catch (_: IllegalArgumentException) {
-        }
-        return estimated
+        private val twelveHourFormat: DateTimeFormat<LocalDateTime>
+            get() = LocalDateTime.Format {
+                day()
+                char(' ')
+                if (Locale.current.language.contains("fr")) {
+                    monthName(frenchMonthNames)
+                } else {
+                    monthName(MonthNames.ENGLISH_ABBREVIATED)
+                }
+                chars(", ")
+                amPmHour(Padding.NONE)
+                char(':')
+                minute()
+                char(' ')
+                amPmMarker("a.m.", "p.m.")
+            }
     }
 }

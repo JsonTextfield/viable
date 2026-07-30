@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -98,6 +99,7 @@ fun StopsList(
                     timeFormat = timeFormat,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 80.dp)
                         .background(
                             if (stop.code == selectedStation?.code) {
                                 MaterialTheme.colorScheme.primaryContainer
