@@ -1,6 +1,6 @@
 # Viable
 ### Live Via Rail train locations
-This app is meant to be a multiplatform version of <a href='https://tsimobile.viarail.ca/'/>
+This app is a multiplatform version of The official <a href='https://tsimobile.viarail.ca/'>VIA Rail Tracker</a>
 
 <p>
 <a href='https://play.google.com/store/apps/details?id=com.jsontextfield.viable&pcampaignid=web_share'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png' height="100"/></a>
