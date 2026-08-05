@@ -20,3 +20,4 @@ local.properties
 /composeApp/src/androidMain/res/values/google_maps_api_key.xml
 /composeApp/src/androidMain/res/values/app_ad_id.xml
 /composeApp/src/androidDebug/res/values/ad_unit_id.xml
+/composeApp/src/commonMain/kotlin/com/jsontextfield/viable/network/SupabaseKey.kt

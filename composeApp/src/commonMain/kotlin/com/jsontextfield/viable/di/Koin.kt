@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import com.jsontextfield.viable.data.database.IViaRailDatabase
 import com.jsontextfield.viable.data.repositories.ITrainRepository
 import com.jsontextfield.viable.data.repositories.TrainRepository
+import com.jsontextfield.viable.network.FeatureFlagApi
 import com.jsontextfield.viable.network.TrainService
 import com.jsontextfield.viable.ui.viewmodels.SettingsViewModel
 import com.jsontextfield.viable.ui.viewmodels.ViableViewModel
@@ -29,6 +30,9 @@ val dataModule = module {
             get<IViaRailDatabase>(),
             get<TrainService>(),
         )
+    }
+    single<FeatureFlagApi> {
+        FeatureFlagApi()
     }
 }
 

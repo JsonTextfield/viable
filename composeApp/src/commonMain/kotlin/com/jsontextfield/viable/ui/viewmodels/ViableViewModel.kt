@@ -6,6 +6,8 @@ import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.data.repositories.IPreferencesRepository
 import com.jsontextfield.viable.data.repositories.ITrainRepository
+import com.jsontextfield.viable.network.FeatureFlagApi
+import com.jsontextfield.viable.network.isAdEnabled
 import com.jsontextfield.viable.network.model.toUiModel
 import com.jsontextfield.viable.ui.model.Stop
 import com.jsontextfield.viable.ui.model.Train
@@ -26,6 +28,7 @@ import kotlinx.io.IOException
 class ViableViewModel(
     private val repo: ITrainRepository,
     private val prefs: IPreferencesRepository,
+    private val featureFlagApi: FeatureFlagApi,
 ) : ViewModel() {
 
     private var _settingsState: MutableStateFlow<SettingsUiState> =
@@ -69,6 +72,18 @@ class ViableViewModel(
                     delay(1000)
                     _timeRemaining.value -= 1000
                 }
+            }
+        }
+        viewModelScope.launch {
+            val isAdEnabled = try {
+                isAdEnabled(featureFlagApi)
+            } catch (_: Exception) {
+                false
+            }
+            _viableState.update {
+                it.copy(
+                    isAdEnabled = isAdEnabled
+                )
             }
         }
     }
@@ -123,4 +138,5 @@ data class ViableState(
     val selectedStation: Station? = null,
     val routeLine: List<Shape> = emptyList(),
     val shouldMoveCamera: Boolean = false,
+    val isAdEnabled: Boolean = false,
 )

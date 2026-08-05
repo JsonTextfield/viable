@@ -92,14 +92,16 @@ fun MainScreen(
                 )
             },
             bottomBar = {
-                BannerAd(
-                    modifier = Modifier.fillMaxWidth().padding(
-                        start = WindowInsets.safeDrawing.asPaddingValues()
-                            .calculateStartPadding(LayoutDirection.Ltr),
-                        bottom = WindowInsets.safeDrawing.asPaddingValues()
-                            .calculateBottomPadding(),
+                if (viableState.isAdEnabled) {
+                    BannerAd(
+                        modifier = Modifier.fillMaxWidth().padding(
+                            start = WindowInsets.safeDrawing.asPaddingValues()
+                                .calculateStartPadding(LayoutDirection.Ltr),
+                            bottom = WindowInsets.safeDrawing.asPaddingValues()
+                                .calculateBottomPadding(),
+                        )
                     )
-                )
+                }
             }
         ) { innerPadding ->
             Column(
@@ -173,14 +175,16 @@ fun MainScreen(
                             listState = listState,
                             onItemClick = onStopSelected,
                         )
-                        BannerAd(
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(
-                                start = WindowInsets.safeDrawing.asPaddingValues()
-                                    .calculateStartPadding(LayoutDirection.Ltr),
-                                bottom = WindowInsets.safeDrawing.asPaddingValues()
-                                    .calculateBottomPadding(),
+                        if (viableState.isAdEnabled) {
+                            BannerAd(
+                                modifier = Modifier.align(Alignment.BottomCenter).padding(
+                                    start = WindowInsets.safeDrawing.asPaddingValues()
+                                        .calculateStartPadding(LayoutDirection.Ltr),
+                                    bottom = WindowInsets.safeDrawing.asPaddingValues()
+                                        .calculateBottomPadding(),
+                                )
                             )
-                        )
+                        }
                     }
                 }
                 Box(Modifier.fillMaxWidth()) {
