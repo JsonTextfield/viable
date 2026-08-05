@@ -32,9 +32,8 @@ private val config = SavedStateConfiguration {
 }
 
 @Composable
-fun App() {
+fun App(viewModel: ViableViewModel = koinViewModel<ViableViewModel>()) {
     val backStack = rememberNavBackStack(config, Home)
-    val viewModel = koinViewModel<ViableViewModel>()
     val settingsState by viewModel.settingsState.collectAsState()
     val timeRemaining by viewModel.timeRemaining.collectAsState()
     val size = LocalWindowInfo.current.containerDpSize
