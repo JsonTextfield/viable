@@ -1,9 +1,25 @@
 <resources>
     <string name="departed">Departed</string>
-    <string name="arrives_in">Arrives in %1$s</string>
+    <string name="arrives_in">Arrival: %1$s</string>
+    <string name="local_time">%1$s local time: %2$s</string>
     <string name="awaiting_departure">Awaiting departure</string>
     <string name="arrived">Arrived</string>
     <string name="next_stop">Next stop: %1$s in %2$s</string>
     <string name="stops">Stops</string>
     <string name="alerts">Alerts</string>
+    <string name="contrast_mode_normal">Normal</string>
+    <string name="contrast_mode_medium">Medium</string>
+    <string name="contrast_mode_high">High</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_default">Default</string>
+    <string name="time_format_24_hour">24-hour</string>
+    <string name="time_format_12_hour">12-hour</string>
+    <string name="time_format_relative">Relative</string>
+    <string name="settings">Settings</string>
+    <string name="theme">Theme</string>
+    <string name="contrast">Contrast</string>
+    <string name="appearance">Appearance</string>
+    <string name="time_format">Time format</string>
+    <string name="back">Back</string>
 </resources>

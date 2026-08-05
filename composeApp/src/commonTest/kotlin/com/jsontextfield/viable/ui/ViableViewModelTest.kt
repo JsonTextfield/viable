@@ -7,6 +7,7 @@ import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.data.repositories.ITrainRepository
 import com.jsontextfield.viable.network.model.TrainApiModel
 import com.jsontextfield.viable.ui.model.Train
+import com.jsontextfield.viable.ui.viewmodels.ViableViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

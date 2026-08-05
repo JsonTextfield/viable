@@ -32,6 +32,7 @@ import com.jsontextfield.viable.ui.model.Train
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainComboBox(
+    modifier: Modifier = Modifier,
     items: List<Train> = emptyList(),
     selectedItem: Train? = null,
     onItemSelected: (Train) -> Unit = {},
@@ -41,7 +42,7 @@ fun TrainComboBox(
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { expanded = !expanded },
-        modifier = Modifier.padding(
+        modifier = modifier.padding(
             start = WindowInsets.safeDrawing.asPaddingValues()
                 .calculateStartPadding(LayoutDirection.Ltr),
         )

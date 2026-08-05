@@ -29,6 +29,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.jsontextfield.viable.R
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
+import com.jsontextfield.viable.ui.model.ThemeMode
 import com.jsontextfield.viable.ui.model.Train
 import org.apache.commons.text.StringEscapeUtils
 import org.jetbrains.compose.resources.stringResource
@@ -44,7 +45,8 @@ actual fun ViableMap(
     selectedTrain: Train?,
     selectedStation: Station?,
     routeLine: List<Shape>,
-    isPortrait: Boolean
+    isPortrait: Boolean,
+    theme: ThemeMode
 ) {
     val context = LocalContext.current
     val cameraPositionState = rememberCameraPositionState()
@@ -63,7 +65,7 @@ actual fun ViableMap(
         properties = MapProperties(
             minZoomPreference = 5f,
             maxZoomPreference = 15f,
-            mapStyleOptions = if (isSystemInDarkTheme()) {
+            mapStyleOptions = if (theme == ThemeMode.DARK || (theme == ThemeMode.DEFAULT && isSystemInDarkTheme())) {
                 MapStyleOptions.loadRawResourceStyle(context, R.raw.dark_mode)
             } else {
                 null

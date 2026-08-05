@@ -38,7 +38,14 @@ fun TrainListItem(
             .alpha(if (train.isEnabled) 1f else 0.5f)
             .padding(12.dp)
     ) {
-        Text(train.name)
+        Text(
+            train.name,
+            color = if (isSelected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+        )
         Text(
             when {
                 train.arrived == true -> {
@@ -61,6 +68,11 @@ fun TrainListItem(
                 }
             },
             style = MaterialTheme.typography.labelMedium,
+            color = if (isSelected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
         )
     }
 }

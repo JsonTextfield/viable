@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.model.Alert
 import com.jsontextfield.viable.ui.model.Stop
+import com.jsontextfield.viable.ui.model.TimeFormat
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.alerts
@@ -38,6 +40,7 @@ import viable.composeapp.generated.resources.stops
 fun StopsList(
     modifier: Modifier = Modifier,
     selectedStation: Station? = null,
+    timeFormat: TimeFormat = TimeFormat.RELATIVE,
     alerts: List<Alert> = emptyList(),
     stops: List<Stop> = emptyList(),
     listState: LazyListState = rememberLazyListState(),
@@ -73,6 +76,7 @@ fun StopsList(
                 AlertListItem(
                     alert,
                     modifier = Modifier
+                        .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.errorContainer)
                         .padding(12.dp),
                 )
@@ -92,8 +96,10 @@ fun StopsList(
             itemsIndexed(stops, key = { _, stop -> stop.code }) { index, stop ->
                 StopListItem(
                     stop,
+                    timeFormat = timeFormat,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 80.dp)
                         .background(
                             if (stop.code == selectedStation?.code) {
                                 MaterialTheme.colorScheme.primaryContainer
@@ -111,8 +117,8 @@ fun StopsList(
                                 rowSpan = 1,
                                 columnSpan = 1,
                             )
-                        }
-                        .animateItem(),
+                        },
+                    isSelected = stop.code == selectedStation?.code,
                 )
             }
         }

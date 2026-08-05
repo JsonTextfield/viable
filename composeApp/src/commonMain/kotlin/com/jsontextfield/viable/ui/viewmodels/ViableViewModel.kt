@@ -1,7 +1,10 @@
-package com.jsontextfield.viable.ui
+package com.jsontextfield.viable.ui.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jsontextfield.viable.data.database.entities.Shape
+import com.jsontextfield.viable.data.database.entities.Station
+import com.jsontextfield.viable.data.repositories.IPreferencesRepository
 import com.jsontextfield.viable.data.repositories.ITrainRepository
 import com.jsontextfield.viable.network.model.toUiModel
 import com.jsontextfield.viable.ui.model.Stop
@@ -13,12 +16,22 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.IOException
 
-class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
+class ViableViewModel(
+    private val repo: ITrainRepository,
+    private val prefs: IPreferencesRepository,
+) : ViewModel() {
+
+    private var _settingsState: MutableStateFlow<SettingsUiState> =
+        MutableStateFlow(SettingsUiState())
+    val settingsState: StateFlow<SettingsUiState> get() = _settingsState.asStateFlow()
+
 
     private var _viableState: MutableStateFlow<ViableState> = MutableStateFlow(ViableState())
     val viableState: StateFlow<ViableState> get() = _viableState.asStateFlow()
@@ -29,6 +42,15 @@ class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
     private var timerJob: Job? = null
 
     init {
+        combine(
+            prefs.getTheme(),
+            prefs.getContrast(),
+            prefs.getTimeFormat(),
+        ) { theme, contrast, timeFormat ->
+            _settingsState.update {
+                it.copy(theme = theme, contrast = contrast, timeFormat = timeFormat)
+            }
+        }.launchIn(viewModelScope)
         timerJob = timerJob ?: viewModelScope.launch {
             while (true) {
                 if (timeRemaining.value <= 0) {
@@ -94,3 +116,11 @@ class ViableViewModel(private val repo: ITrainRepository) : ViewModel() {
         }
     }
 }
+
+data class ViableState(
+    val trains: List<Train> = emptyList(),
+    val selectedTrain: Train? = null,
+    val selectedStation: Station? = null,
+    val routeLine: List<Shape> = emptyList(),
+    val shouldMoveCamera: Boolean = false,
+)

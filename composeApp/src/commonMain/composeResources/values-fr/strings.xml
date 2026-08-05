@@ -1,10 +1,26 @@
 <resources>
     <string name="app_name">Viable</string>
     <string name="departed">Parti</string>
-    <string name="arrives_in">Arrive dans %1$s</string>
+    <string name="arrives_in">Arrivée: %1$s</string>
+    <string name="local_time">L'heure locale á %1$s: %2$s</string>
     <string name="awaiting_departure">En attente de départ</string>
     <string name="arrived">Arrivé</string>
     <string name="next_stop">Prochain arrêt: %1$s dans %2$s</string>
     <string name="stops">Arrêts</string>
     <string name="alerts">Alertes</string>
+    <string name="contrast_mode_normal">Normal</string>
+    <string name="contrast_mode_medium">Moyen</string>
+    <string name="contrast_mode_high">Élevé</string>
+    <string name="theme_mode_light">Lumière</string>
+    <string name="theme_mode_dark">Sombre</string>
+    <string name="theme_mode_default">Défaut</string>
+    <string name="time_format_24_hour">24 h</string>
+    <string name="time_format_12_hour">12 h</string>
+    <string name="time_format_relative">Relative</string>
+    <string name="settings">Paramètres</string>
+    <string name="theme">Thème</string>
+    <string name="contrast">Contraste</string>
+    <string name="appearance">Apparence</string>
+    <string name="time_format">Format de l'heure</string>
+    <string name="back">Retour</string>
 </resources>
