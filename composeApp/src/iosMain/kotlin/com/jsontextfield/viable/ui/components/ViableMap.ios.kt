@@ -13,13 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
-import cocoapods.GoogleMaps.GMSCameraPosition
-import cocoapods.GoogleMaps.GMSMapStyle
-import cocoapods.GoogleMaps.GMSMapView
-import cocoapods.GoogleMaps.GMSMarker
-import cocoapods.GoogleMaps.GMSMutablePath
-import cocoapods.GoogleMaps.GMSPolyline
-import cocoapods.GoogleMaps.animateToCameraPosition
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.data.database.toNSData
@@ -33,6 +26,13 @@ import org.jetbrains.compose.resources.getString
 import platform.CoreLocation.CLLocationCoordinate2DMake
 import platform.UIKit.UIColor
 import platform.UIKit.UIImage
+import swiftPMImport.Viable.composeApp.GMSCameraPosition
+import swiftPMImport.Viable.composeApp.GMSMapStyle
+import swiftPMImport.Viable.composeApp.GMSMapView
+import swiftPMImport.Viable.composeApp.GMSMarker
+import swiftPMImport.Viable.composeApp.GMSMutablePath
+import swiftPMImport.Viable.composeApp.GMSPolyline
+import swiftPMImport.Viable.composeApp.animateToCameraPosition
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.arrived
 import viable.composeapp.generated.resources.departed

@@ -29,20 +29,24 @@ class ViableViewModelTest {
     fun setUp() {
         Dispatchers.setMain(StandardTestDispatcher())
 
-        viableViewModel = ViableViewModel(repo = object : ITrainRepository {
-            override suspend fun getTrains(): List<TrainApiModel> {
-                return emptyList()
-            }
+        viableViewModel = ViableViewModel(
+            repo = object : ITrainRepository {
+                override suspend fun getTrains(): List<TrainApiModel> {
+                    return emptyList()
+                }
 
-            override suspend fun getStation(id: String): Station? {
-                return null
-            }
+                override suspend fun getStation(id: String): Station? {
+                    return null
+                }
 
-            override suspend fun getLine(id: String): List<Shape> {
-                return emptyList()
-            }
+                override suspend fun getLine(id: String): List<Shape> {
+                    return emptyList()
+                }
 
-        })
+            },
+            prefs = TODO(),
+            featureFlagApi = TODO()
+        )
     }
 
     @AfterTest

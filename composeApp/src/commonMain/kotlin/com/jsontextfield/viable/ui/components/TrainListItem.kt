@@ -55,7 +55,7 @@ fun TrainListItem(
                 train.nextStop != null -> {
                     stringResource(
                         Res.string.next_stop, train.nextStop.name.orEmpty(),
-                        train.nextStop?.eta.orEmpty().replaceHtmlEntities(),
+                        train.nextStop.eta.orEmpty().replaceHtmlEntities(),
                     )
                 }
 

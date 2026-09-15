@@ -1,9 +1,0 @@
-platform :ios, '18.4'
-target 'iosApp' do
-  use_frameworks!
-
-   pod 'composeApp', :path => '../composeApp'
-   pod 'GoogleMaps', '10.4.0'
-   pod 'Google-Maps-iOS-Utils', '6.1.3'
-
-end
