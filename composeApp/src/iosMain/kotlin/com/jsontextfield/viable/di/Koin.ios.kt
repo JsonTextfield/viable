@@ -6,8 +6,11 @@ import com.jsontextfield.viable.data.database.IViaRailDatabase
 import com.jsontextfield.viable.data.database.getDatabaseBuilder
 import com.jsontextfield.viable.data.database.getRoomDatabase
 import com.jsontextfield.viable.data.repositories.IPreferencesRepository
+import com.jsontextfield.viable.data.repositories.ITrainRepository
 import com.jsontextfield.viable.data.repositories.PreferencesRepository
 import kotlinx.cinterop.ExperimentalForeignApi
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import platform.Foundation.NSDocumentDirectory
@@ -46,3 +49,7 @@ fun createDataStore(): DataStore<Preferences> = createDataStore(
         requireNotNull(baseURL).path + "/$dataStoreFileName"
     }
 )
+
+class WidgetHelper : KoinComponent {
+    val trainRepository: ITrainRepository by inject()
+}

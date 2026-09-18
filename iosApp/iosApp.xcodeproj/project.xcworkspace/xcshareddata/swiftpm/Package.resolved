@@ -1,5 +1,5 @@
 {
-  "originHash" : "df0bc4d08bab18226331bbc1694f8ec9ebe7981406ef566b4b440ce34ebe57ac",
+  "originHash" : "b58b346e587b4c7279e79d14fc07c7aebd2f339e5d13717e602e97c15a37a873",
   "pins" : [
     {
       "identity" : "google-maps-ios-utils",
@@ -17,6 +17,24 @@
       "state" : {
         "revision" : "a951b24ac0ca7720f87d4be3d5bd539552d13882",
         "version" : "10.15.0"
+      }
+    },
+    {
+      "identity" : "swift-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-algorithms.git",
+      "state" : {
+        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+        "version" : "1.2.1"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics.git",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
       }
     },
     {
