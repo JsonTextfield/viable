@@ -26,8 +26,8 @@ import org.jetbrains.compose.resources.getString
 import platform.CoreLocation.CLLocationCoordinate2DMake
 import platform.UIKit.UIColor
 import platform.UIKit.UIImage
+import platform.UIKit.UIUserInterfaceStyle
 import swiftPMImport.Viable.composeApp.GMSCameraPosition
-import swiftPMImport.Viable.composeApp.GMSMapStyle
 import swiftPMImport.Viable.composeApp.GMSMapView
 import swiftPMImport.Viable.composeApp.GMSMarker
 import swiftPMImport.Viable.composeApp.GMSMutablePath
@@ -55,15 +55,13 @@ actual fun ViableMap(
     val mapView = remember {
         GMSMapView().apply {
             setMinZoom(5f, 15f)
-            if (darkTheme) {
-                runBlocking {
-                    setMapStyle(
-                        GMSMapStyle.styleWithJSONString(
-                            Res.readBytes("files/dark_mode.json").decodeToString(), null
-                        )
-                    )
-                }
-            }
+        }
+    }
+    LaunchedEffect(darkTheme) {
+        mapView.overrideUserInterfaceStyle = if (darkTheme) {
+            UIUserInterfaceStyle.UIUserInterfaceStyleDark
+        } else {
+            UIUserInterfaceStyle.UIUserInterfaceStyleLight
         }
     }
     val trainMarker = remember {

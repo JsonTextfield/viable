@@ -18,15 +18,14 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.JointType
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
-import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.RoundCap
+import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.jsontextfield.viable.R
 import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.model.ThemeMode
@@ -59,17 +58,16 @@ actual fun ViableMap(
             )
         }
     }
+
+    val mapColorScheme = if (theme == ThemeMode.DARK || (theme == ThemeMode.DEFAULT && isSystemInDarkTheme())) ComposeMapColorScheme.DARK else ComposeMapColorScheme.LIGHT
+
     GoogleMap(
         modifier = modifier,
         cameraPositionState = cameraPositionState,
+        mapColorScheme = mapColorScheme,
         properties = MapProperties(
             minZoomPreference = 5f,
             maxZoomPreference = 15f,
-            mapStyleOptions = if (theme == ThemeMode.DARK || (theme == ThemeMode.DEFAULT && isSystemInDarkTheme())) {
-                MapStyleOptions.loadRawResourceStyle(context, R.raw.dark_mode)
-            } else {
-                null
-            },
             latLngBoundsForCameraTarget = if (routeLine.isNotEmpty()) {
                 LatLngBounds.builder().run {
                     for (shape in routeLine) {
