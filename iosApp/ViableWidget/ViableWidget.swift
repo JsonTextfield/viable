@@ -20,7 +20,22 @@ struct Provider: TimelineProvider {
         in context: Context,
         completion: @escaping (SimpleEntry) -> Void
     ) {
-        SimpleEntry(date: Date(), trains: [])
+        let widgetHelper: WidgetHelper = WidgetHelper()
+        Task {
+            let trains: [TrainApiModel] =
+                (try? await widgetHelper.trainRepository.getTrains()) ?? []
+
+            let currentDate = Date()
+
+            completion(
+                SimpleEntry(
+                    date: Date(),
+                    trains: trains.filter {
+                        $0.toUiModel().nextStop != nil
+                    }
+                )
+            )
+        }
     }
 
     func getTimeline(

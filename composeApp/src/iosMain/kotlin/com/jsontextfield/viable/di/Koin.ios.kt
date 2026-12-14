@@ -3,6 +3,7 @@ package com.jsontextfield.viable.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.jsontextfield.viable.data.database.IViaRailDatabase
+import com.jsontextfield.viable.data.database.LazyViaRailDatabase
 import com.jsontextfield.viable.data.database.getDatabaseBuilder
 import com.jsontextfield.viable.data.database.getRoomDatabase
 import com.jsontextfield.viable.data.repositories.IPreferencesRepository
@@ -26,7 +27,9 @@ actual fun platformModule(): Module {
             )
         }
         single<IViaRailDatabase> {
-            getRoomDatabase(getDatabaseBuilder())
+            LazyViaRailDatabase {
+                getRoomDatabase(getDatabaseBuilder())
+            }
         }
     }
 }

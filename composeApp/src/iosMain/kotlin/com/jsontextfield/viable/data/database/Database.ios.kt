@@ -6,7 +6,6 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
-import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import platform.Foundation.NSData
 import platform.Foundation.NSDocumentDirectory
@@ -16,10 +15,10 @@ import platform.Foundation.create
 import viable.composeapp.generated.resources.Res
 
 @OptIn(ExperimentalResourceApi::class, ExperimentalForeignApi::class)
-fun getDatabaseBuilder(): RoomDatabase.Builder<ViaRailRoomDatabase> {
+suspend fun getDatabaseBuilder(): RoomDatabase.Builder<ViaRailRoomDatabase> {
     val dbFilePath = documentDirectory() + "/viarail.db"
     val fileManager = NSFileManager.defaultManager
-    runBlocking {
+    if (!fileManager.fileExistsAtPath(dbFilePath)) {
         val file = Res.readBytes("files/via.db")
         fileManager.createFileAtPath(dbFilePath, file.toNSData(), null)
     }

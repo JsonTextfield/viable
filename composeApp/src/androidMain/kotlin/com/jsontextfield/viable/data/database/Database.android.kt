@@ -9,7 +9,17 @@ fun getDatabaseBuilder(context: Context): RoomDatabase.Builder<ViaRailRoomDataba
     val appContext = context.applicationContext
     val dbFile = appContext.getDatabasePath("viarail.db")
     if (!dbFile.exists()) {
-        context.assets.open("via.db").copyTo(FileOutputStream(dbFile))
+        dbFile.parentFile?.mkdirs()
+        val tempFile = appContext.getDatabasePath("viarail.db.tmp")
+        appContext.assets.open("via.db").use { input ->
+            FileOutputStream(tempFile).use { output ->
+                input.copyTo(output)
+            }
+        }
+        if (!tempFile.renameTo(dbFile)) {
+            tempFile.delete()
+            error("Failed to initialize database file")
+        }
     }
     return Room.databaseBuilder<ViaRailRoomDatabase>(
         context = appContext,
