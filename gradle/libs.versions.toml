@@ -1,8 +1,6 @@
 [versions]
 datastore = "1.2.1"
 kotlinxDatetime = "0.8.0"
-versionName = "1.4.2"
-versionCode = "23"
 minSdk = "28"
 compileSdk = "37"
 targetSdk = "37"

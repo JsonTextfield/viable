@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jsontextfield.viable.ui.model.ContrastMode
 import com.jsontextfield.viable.ui.model.ThemeMode
 import com.jsontextfield.viable.ui.model.TimeFormat
+import com.jsontextfield.viable.ui.model.rememberAppVersion
 import com.jsontextfield.viable.ui.viewmodels.SettingsViewModel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -44,6 +45,7 @@ import viable.composeapp.generated.resources.round_arrow_back_24
 import viable.composeapp.generated.resources.settings
 import viable.composeapp.generated.resources.theme
 import viable.composeapp.generated.resources.time_format
+import viable.composeapp.generated.resources.version
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +54,7 @@ fun SettingsScreen(
     onBackPressed: () -> Unit = {},
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val appVersion = rememberAppVersion()
 
     Scaffold(topBar = {
         TopAppBar(title = {
@@ -66,10 +69,13 @@ fun SettingsScreen(
         })
     }) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(it).verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().padding(it)
+                .verticalScroll(rememberScrollState())
         ) {
             SettingsSectionHeader(stringResource(Res.string.appearance))
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            ) {
                 ThemeSection(
                     theme = uiState.theme,
                     onItemSelected = settingsViewModel::setTheme,
@@ -86,6 +92,17 @@ fun SettingsScreen(
                 timeFormat = uiState.timeFormat,
                 onItemSelected = settingsViewModel::setTimeFormat,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            )
+            Text(
+                text = stringResource(
+                    Res.string.version,
+                    appVersion.versionName,
+                    appVersion.buildNumber
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 32.dp)
             )
         }
     }
@@ -165,7 +182,7 @@ private fun SettingsSectionHeader(
     Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary
         )
         Spacer(modifier = Modifier.height(8.dp))

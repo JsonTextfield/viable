@@ -120,6 +120,17 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
+val iosConfig = providers.fileContents(
+    rootProject.layout.projectDirectory.file("iosApp/Configuration/Config.xcconfig")
+).asText.get()
+    .lineSequence()
+    .map { it.substringBefore("//").trim() }
+    .filter { it.isNotEmpty() && !it.startsWith("#") && '=' in it }
+    .associate { line ->
+        val (key, value) = line.split("=", limit = 2)
+        key.trim() to value.trim()
+    }
+
 android {
     namespace = "com.jsontextfield.viable"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -128,8 +139,8 @@ android {
         applicationId = "com.jsontextfield.viable"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = libs.versions.versionCode.get().toInt()
-        versionName = libs.versions.versionName.get()
+        versionCode = iosConfig.getValue("CURRENT_PROJECT_VERSION").toInt()
+        versionName = iosConfig.getValue("MARKETING_VERSION")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
