@@ -255,14 +255,15 @@ fun ViableTheme(
     contrast: ContrastMode = ContrastMode.NORMAL,
     content: @Composable () -> Unit
 ) {
-    val colourScheme = when {
-        theme == ThemeMode.LIGHT && contrast == ContrastMode.NORMAL -> lightScheme
-        theme == ThemeMode.DARK && contrast == ContrastMode.NORMAL -> darkScheme
-        theme == ThemeMode.LIGHT && contrast == ContrastMode.MEDIUM -> mediumContrastLightColorScheme
-        theme == ThemeMode.DARK && contrast == ContrastMode.MEDIUM -> mediumContrastDarkColorScheme
-        theme == ThemeMode.LIGHT && contrast == ContrastMode.HIGH -> highContrastLightColorScheme
-        theme == ThemeMode.DARK && contrast == ContrastMode.HIGH -> highContrastDarkColorScheme
-        else -> if (isSystemInDarkTheme()) darkScheme else lightScheme
+    val isDark = when (theme) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.DEFAULT -> isSystemInDarkTheme()
+    }
+    val colourScheme = when (contrast) {
+        ContrastMode.NORMAL -> if (isDark) darkScheme else lightScheme
+        ContrastMode.MEDIUM -> if (isDark) mediumContrastDarkColorScheme else mediumContrastLightColorScheme
+        ContrastMode.HIGH -> if (isDark) highContrastDarkColorScheme else highContrastLightColorScheme
     }
   MaterialTheme(
     colorScheme = colourScheme,
