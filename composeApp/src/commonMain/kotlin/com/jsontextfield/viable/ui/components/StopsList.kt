@@ -64,6 +64,26 @@ import viable.composeapp.generated.resources.round_train_24
 import viable.composeapp.generated.resources.stops
 import viable.composeapp.generated.resources.stops_progress
 
+internal fun stopListItemIndex(
+    selectedTrain: Train?,
+    alerts: List<Alert>,
+    stops: List<Stop>,
+    stationCode: String,
+): Int? {
+    val stopIndex = stops.indexOfFirst { it.code == stationCode }
+    if (stopIndex < 0) return null
+
+    var prefixItemsCount = 0
+    if (selectedTrain != null && selectedTrain.totalStopsCount > 0) {
+        prefixItemsCount += 1 // journey_summary
+    }
+    if (alerts.isNotEmpty()) {
+        prefixItemsCount += 1 + alerts.size + 1 // alerts_header, alerts, alerts_spacer
+    }
+    prefixItemsCount += 1 // stops_header
+    return prefixItemsCount + stopIndex
+}
+
 @Composable
 fun StopsList(
     modifier: Modifier = Modifier,

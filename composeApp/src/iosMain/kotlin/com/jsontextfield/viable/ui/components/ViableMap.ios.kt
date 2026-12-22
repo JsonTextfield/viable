@@ -6,8 +6,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
@@ -27,8 +30,10 @@ import platform.CoreLocation.CLLocationCoordinate2DMake
 import platform.UIKit.UIColor
 import platform.UIKit.UIImage
 import platform.UIKit.UIUserInterfaceStyle
+import platform.darwin.NSObject
 import swiftPMImport.Viable.composeApp.GMSCameraPosition
 import swiftPMImport.Viable.composeApp.GMSMapView
+import swiftPMImport.Viable.composeApp.GMSMapViewDelegateProtocol
 import swiftPMImport.Viable.composeApp.GMSMarker
 import swiftPMImport.Viable.composeApp.GMSMutablePath
 import swiftPMImport.Viable.composeApp.GMSPolyline
@@ -48,6 +53,7 @@ actual fun ViableMap(
     routeLine: List<Shape>,
     isPortrait: Boolean,
     theme: ThemeMode,
+    onStationMarkerClick: (Station) -> Unit,
 ) {
 
     val (red, green, blue, alpha) = MaterialTheme.colorScheme.primary
@@ -80,6 +86,26 @@ actual fun ViableMap(
             }
             setZIndex(1)
             setMap(mapView)
+        }
+    }
+    val currentSelectedStation by rememberUpdatedState(selectedStation)
+    val currentOnStationMarkerClick by rememberUpdatedState(onStationMarkerClick)
+    val mapViewDelegate = remember(stationMarker) {
+        object : NSObject(), GMSMapViewDelegateProtocol {
+            override fun mapView(mapView: GMSMapView, didTapMarker: GMSMarker): Boolean {
+                if (didTapMarker == stationMarker) {
+                    currentSelectedStation?.let { currentOnStationMarkerClick(it) }
+                }
+                return false
+            }
+        }
+    }
+    DisposableEffect(mapView, mapViewDelegate) {
+        mapView.delegate = mapViewDelegate
+        onDispose {
+            if (mapView.delegate == mapViewDelegate) {
+                mapView.delegate = null
+            }
         }
     }
     val route = remember {

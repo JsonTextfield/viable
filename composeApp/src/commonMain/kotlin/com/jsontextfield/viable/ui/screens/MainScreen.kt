@@ -30,19 +30,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.components.BannerAd
 import com.jsontextfield.viable.ui.components.CountdownTimer
 import com.jsontextfield.viable.ui.components.StopsList
 import com.jsontextfield.viable.ui.components.TrainComboBox
 import com.jsontextfield.viable.ui.components.ViableMap
+import com.jsontextfield.viable.ui.components.stopListItemIndex
 import com.jsontextfield.viable.ui.model.Stop
 import com.jsontextfield.viable.ui.model.Train
 import com.jsontextfield.viable.ui.viewmodels.ViableViewModel
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,11 +66,26 @@ fun MainScreen(
     val viableState by viableViewModel.viableState.collectAsState()
     val settingsState by viableViewModel.settingsState.collectAsState()
     val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
     val selectedTrain = viableState.selectedTrain
     val shouldMoveCamera = viableState.shouldMoveCamera
     val selectedStation = viableState.selectedStation
     val trains = viableState.trains.sortedByDescending { it.isEnabled }
     val routeLine = viableState.routeLine
+
+    val onStationMarkerClick: (Station) -> Unit = { station ->
+        val targetIndex = stopListItemIndex(
+            selectedTrain = selectedTrain,
+            alerts = selectedTrain?.alerts ?: emptyList(),
+            stops = selectedTrain?.times ?: emptyList(),
+            stationCode = station.code,
+        )
+        if (targetIndex != null) {
+            coroutineScope.launch {
+                listState.animateScrollToItem(targetIndex)
+            }
+        }
+    }
 
     LaunchedEffect(selectedTrain) {
         selectedTrain?.let { train ->
@@ -143,6 +162,7 @@ fun MainScreen(
                         selectedStation = selectedStation,
                         routeLine = routeLine,
                         theme = settingsState.theme,
+                        onStationMarkerClick = onStationMarkerClick,
                     )
                     CountdownTimer(
                         timeRemaining = timeRemaining,
@@ -257,6 +277,7 @@ fun MainScreen(
                         routeLine = routeLine,
                         isPortrait = false,
                         theme = settingsState.theme,
+                        onStationMarkerClick = onStationMarkerClick,
                     )
                     CountdownTimer(
                         timeRemaining = timeRemaining,

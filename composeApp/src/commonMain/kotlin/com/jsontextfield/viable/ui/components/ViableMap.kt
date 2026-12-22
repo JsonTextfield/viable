@@ -16,4 +16,5 @@ expect fun ViableMap(
     routeLine: List<Shape> = emptyList(),
     isPortrait: Boolean = true,
     theme: ThemeMode = ThemeMode.DEFAULT,
+    onStationMarkerClick: (Station) -> Unit = {},
 )

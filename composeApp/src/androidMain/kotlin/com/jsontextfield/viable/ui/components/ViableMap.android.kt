@@ -46,6 +46,7 @@ actual fun ViableMap(
     routeLine: List<Shape>,
     isPortrait: Boolean,
     theme: ThemeMode,
+    onStationMarkerClick: (Station) -> Unit,
 ) {
     val cameraPositionState = rememberCameraPositionState()
     LaunchedEffect(selectedTrain) {
@@ -152,6 +153,10 @@ actual fun ViableMap(
                 anchor = Offset(0.5f, 0.94f),
                 title = stationTitle,
                 zIndex = 1f,
+                onClick = {
+                    onStationMarkerClick(station)
+                    false
+                },
             ) {
                 StationMapMarker(stationCode = station.code)
             }
