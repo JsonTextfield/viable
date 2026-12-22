@@ -54,10 +54,8 @@ import viable.composeapp.generated.resources.appearance
 import viable.composeapp.generated.resources.back
 import viable.composeapp.generated.resources.contrast
 import viable.composeapp.generated.resources.on_time
-import viable.composeapp.generated.resources.preferences
 import viable.composeapp.generated.resources.round_arrow_back_24
 import viable.composeapp.generated.resources.round_palette_24
-import viable.composeapp.generated.resources.round_schedule_24
 import viable.composeapp.generated.resources.settings
 import viable.composeapp.generated.resources.theme
 import viable.composeapp.generated.resources.time_format
@@ -148,12 +146,12 @@ fun SettingsScreen(
                         contrast = uiState.contrast,
                         onItemSelected = settingsViewModel::setContrast,
                     )
-                }
 
-                SettingsGroupCard(
-                    iconRes = Res.drawable.round_schedule_24,
-                    title = stringResource(Res.string.preferences),
-                ) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                    )
+
                     TimeFormatSection(
                         timeFormat = uiState.timeFormat,
                         onItemSelected = settingsViewModel::setTimeFormat,
