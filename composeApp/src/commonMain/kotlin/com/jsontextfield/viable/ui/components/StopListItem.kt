@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,8 +58,12 @@ fun StopListItem(
 
     val cardContainerColor by animateColorAsState(
         targetValue = when {
-            isSelected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
-            isDeparted -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f)
+            isSelected -> MaterialTheme.colorScheme.primaryContainer
+                .copy(alpha = 0.72f)
+                .compositeOver(MaterialTheme.colorScheme.surface)
+            isDeparted -> MaterialTheme.colorScheme.surfaceContainerLow
+                .copy(alpha = 0.65f)
+                .compositeOver(MaterialTheme.colorScheme.surface)
             else -> MaterialTheme.colorScheme.surfaceContainerLowest
         },
         animationSpec = tween(220),
