@@ -30,7 +30,9 @@ class MainActivity : ComponentActivity() {
             }
             SideEffect {
                 val window = (view.context as Activity).window
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = isAppearanceLightStatusBars
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = isAppearanceLightStatusBars
+                controller.isAppearanceLightNavigationBars = isAppearanceLightStatusBars
             }
             App(viewModel)
         }

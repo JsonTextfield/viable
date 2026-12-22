@@ -1,11 +1,21 @@
 package com.jsontextfield.viable.ui.theme
+
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jsontextfield.viable.ui.model.ContrastMode
 import com.jsontextfield.viable.ui.model.ThemeMode
 
@@ -245,9 +255,126 @@ data class ColorFamily(
     val onColorContainer: Color
 )
 
+@Immutable
+data class ViableExtendedColors(
+    val onTime: ColorFamily,
+    val delayed: ColorFamily,
+    val liveDot: Color,
+)
+
+val lightExtendedColors = ViableExtendedColors(
+    onTime = ColorFamily(
+        color = statusOnTimeLight,
+        onColor = Color.White,
+        colorContainer = statusOnTimeContainerLight,
+        onColorContainer = statusOnOnTimeContainerLight,
+    ),
+    delayed = ColorFamily(
+        color = statusDelayedLight,
+        onColor = Color.White,
+        colorContainer = statusDelayedContainerLight,
+        onColorContainer = statusOnDelayedContainerLight,
+    ),
+    liveDot = statusLiveLight,
+)
+
+val darkExtendedColors = ViableExtendedColors(
+    onTime = ColorFamily(
+        color = statusOnTimeDark,
+        onColor = Color(0xFF032E19),
+        colorContainer = statusOnTimeContainerDark,
+        onColorContainer = statusOnOnTimeContainerDark,
+    ),
+    delayed = ColorFamily(
+        color = statusDelayedDark,
+        onColor = Color(0xFF3E1800),
+        colorContainer = statusDelayedContainerDark,
+        onColorContainer = statusOnDelayedContainerDark,
+    ),
+    liveDot = statusLiveDark,
+)
+
+val LocalViableExtendedColors = staticCompositionLocalOf { lightExtendedColors }
+
+val ViableTypography = Typography(
+    headlineSmall = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.3).sp,
+    ),
+    titleLarge = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.25).sp,
+    ),
+    titleMedium = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        letterSpacing = (-0.1).sp,
+    ),
+    titleSmall = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.25.sp,
+    ),
+    bodyLarge = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.sp,
+    ),
+    bodyMedium = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp,
+    ),
+    bodySmall = TextStyle(
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.15.sp,
+    ),
+    labelLarge = TextStyle(
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.15.sp,
+    ),
+    labelMedium = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.25.sp,
+    ),
+    labelSmall = TextStyle(
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.4.sp,
+    ),
+)
+
+val ViableShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+)
+
 val unspecified_scheme = ColorFamily(
     Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified
 )
+
+object ViableThemeDefaults {
+    val extendedColors: ViableExtendedColors
+        @Composable get() = LocalViableExtendedColors.current
+}
 
 @Composable
 fun ViableTheme(
@@ -265,9 +392,14 @@ fun ViableTheme(
         ContrastMode.MEDIUM -> if (isDark) mediumContrastDarkColorScheme else mediumContrastLightColorScheme
         ContrastMode.HIGH -> if (isDark) highContrastDarkColorScheme else highContrastLightColorScheme
     }
-  MaterialTheme(
-    colorScheme = colourScheme,
-    content = content
-  )
-}
+    val extendedColors = if (isDark) darkExtendedColors else lightExtendedColors
 
+    CompositionLocalProvider(LocalViableExtendedColors provides extendedColors) {
+        MaterialTheme(
+            colorScheme = colourScheme,
+            typography = ViableTypography,
+            shapes = ViableShapes,
+            content = content,
+        )
+    }
+}

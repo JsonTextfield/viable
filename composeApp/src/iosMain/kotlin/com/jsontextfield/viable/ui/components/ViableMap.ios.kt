@@ -67,16 +67,18 @@ actual fun ViableMap(
     val trainMarker = remember {
         GMSMarker().apply {
             runBlocking {
-                setIcon(UIImage.imageWithData(Res.readBytes("files/train.png").toNSData(), 2.5))
+                setIcon(UIImage.imageWithData(Res.readBytes("files/train.png").toNSData(), 3.0))
             }
+            setZIndex(2)
             setMap(mapView)
         }
     }
     val stationMarker = remember {
         GMSMarker().apply {
             runBlocking {
-                setIcon(UIImage.imageWithData(Res.readBytes("files/station.png").toNSData(), 2.5))
+                setIcon(UIImage.imageWithData(Res.readBytes("files/station.png").toNSData(), 3.0))
             }
+            setZIndex(1)
             setMap(mapView)
         }
     }

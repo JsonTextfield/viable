@@ -1,5 +1,7 @@
 package com.jsontextfield.viable.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,17 +9,23 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,7 +50,6 @@ import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.round_settings_24
 import viable.composeapp.generated.resources.settings
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     viableViewModel: ViableViewModel = koinViewModel<ViableViewModel>(),
@@ -63,56 +70,72 @@ fun MainScreen(
 
     LaunchedEffect(selectedTrain) {
         selectedTrain?.let { train ->
-            // Initial stop selection
             if (selectedStation == null) {
                 train.nextStop?.let(onStopSelected)
-                //listState.scrollToItem(max(0, train.times?.indexOfFirst { it == train.nextStop } ?: 0))
             }
         }
     }
+
     if (isPortrait) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-                TopAppBar(
-                    title = {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 2.dp,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(
+                                start = WindowInsets.safeDrawing.asPaddingValues()
+                                    .calculateStartPadding(LayoutDirection.Ltr) + 12.dp,
+                                end = WindowInsets.safeDrawing.asPaddingValues()
+                                    .calculateEndPadding(LayoutDirection.Ltr) + 12.dp,
+                                top = 8.dp,
+                                bottom = 10.dp,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
                         TrainComboBox(
                             items = trains,
                             selectedItem = selectedTrain,
                             onItemSelected = onTrainSelected,
+                            modifier = Modifier.weight(1f),
                         )
-                    },
-                    actions = {
-                        IconButton(onClick = onNavigateToSettings) {
-                            Icon(
-                                painterResource(Res.drawable.round_settings_24),
-                                contentDescription = stringResource(Res.string.settings),
-                            )
-                        }
+                        SettingsActionButton(onClick = onNavigateToSettings)
                     }
-                )
+                }
             },
             bottomBar = {
                 if (viableState.isAdEnabled) {
                     BannerAd(
-                        modifier = Modifier.fillMaxWidth().padding(
-                            start = WindowInsets.safeDrawing.asPaddingValues()
-                                .calculateStartPadding(LayoutDirection.Ltr),
-                            bottom = WindowInsets.safeDrawing.asPaddingValues()
-                                .calculateBottomPadding(),
-                        )
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = WindowInsets.safeDrawing.asPaddingValues()
+                                    .calculateStartPadding(LayoutDirection.Ltr),
+                                bottom = WindowInsets.safeDrawing.asPaddingValues()
+                                    .calculateBottomPadding(),
+                            ),
                     )
                 }
-            }
+            },
         ) { innerPadding ->
             Column(
-                modifier = Modifier.padding(
-                    top = innerPadding.calculateTopPadding(),
-                    start = innerPadding.calculateStartPadding(LayoutDirection.Ltr),
-                    end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                )
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = innerPadding.calculateTopPadding(),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
             ) {
                 Box(
-                    modifier = Modifier.weight(5 / 12f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(0.42f),
                 ) {
                     ViableMap(
                         shouldMoveCamera = shouldMoveCamera,
@@ -127,67 +150,106 @@ fun MainScreen(
                             .align(Alignment.TopEnd)
                             .padding(
                                 end = WindowInsets.safeDrawing.asPaddingValues()
-                                    .calculateEndPadding(LayoutDirection.Ltr)
-                            )
-                            .padding(8.dp),
+                                    .calculateEndPadding(LayoutDirection.Ltr) + 12.dp,
+                                top = 12.dp,
+                            ),
                     )
                 }
-                StopsList(
-                    stops = selectedTrain?.times ?: emptyList(),
-                    alerts = selectedTrain?.alerts ?: emptyList(),
-                    timeFormat = settingsState.timeFormat,
-                    selectedStation = selectedStation,
-                    modifier = Modifier.weight(7 / 12f),
-                    listState = listState,
-                    onItemClick = onStopSelected
+
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 )
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(0.58f),
+                    color = MaterialTheme.colorScheme.surface,
+                ) {
+                    StopsList(
+                        selectedTrain = selectedTrain,
+                        stops = selectedTrain?.times ?: emptyList(),
+                        alerts = selectedTrain?.alerts ?: emptyList(),
+                        timeFormat = settingsState.timeFormat,
+                        selectedStation = selectedStation,
+                        modifier = Modifier.fillMaxSize(),
+                        listState = listState,
+                        onItemClick = onStopSelected,
+                    )
+                }
             }
         }
     } else {
         val screenWidth = LocalWindowInfo.current.containerDpSize.width
-        Scaffold { innerPadding ->
-            Row {
-                Column(
-                    Modifier
-                        .widthIn(min = 320.dp, max = 400.dp)
-                        .width(screenWidth / 4)
-                        .padding(top = innerPadding.calculateTopPadding())
+        Scaffold(containerColor = MaterialTheme.colorScheme.surface) { innerPadding ->
+            Row(modifier = Modifier.fillMaxSize()) {
+                Surface(
+                    modifier = Modifier
+                        .widthIn(min = 340.dp, max = 420.dp)
+                        .width(screenWidth * 0.34f)
+                        .fillMaxHeight(),
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = 4.dp,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TrainComboBox(
-                            items = trains,
-                            selectedItem = selectedTrain,
-                            onItemSelected = onTrainSelected,
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(onClick = onNavigateToSettings) {
-                            Icon(
-                                painterResource(Res.drawable.round_settings_24),
-                                contentDescription = stringResource(Res.string.settings),
-                            )
-                        }
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        StopsList(
-                            stops = selectedTrain?.times ?: emptyList(),
-                            alerts = selectedTrain?.alerts ?: emptyList(),
-                            selectedStation = selectedStation,
-                            listState = listState,
-                            onItemClick = onStopSelected,
-                        )
-                        if (viableState.isAdEnabled) {
-                            BannerAd(
-                                modifier = Modifier.align(Alignment.BottomCenter).padding(
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = innerPadding.calculateTopPadding()),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
                                     start = WindowInsets.safeDrawing.asPaddingValues()
-                                        .calculateStartPadding(LayoutDirection.Ltr),
-                                    bottom = WindowInsets.safeDrawing.asPaddingValues()
-                                        .calculateBottomPadding(),
-                                )
+                                        .calculateStartPadding(LayoutDirection.Ltr) + 12.dp,
+                                    end = 12.dp,
+                                    top = 10.dp,
+                                    bottom = 10.dp,
+                                ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            TrainComboBox(
+                                items = trains,
+                                selectedItem = selectedTrain,
+                                onItemSelected = onTrainSelected,
+                                modifier = Modifier.weight(1f),
                             )
+                            SettingsActionButton(onClick = onNavigateToSettings)
+                        }
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        )
+                        Box(modifier = Modifier.weight(1f)) {
+                            StopsList(
+                                selectedTrain = selectedTrain,
+                                stops = selectedTrain?.times ?: emptyList(),
+                                alerts = selectedTrain?.alerts ?: emptyList(),
+                                timeFormat = settingsState.timeFormat,
+                                selectedStation = selectedStation,
+                                listState = listState,
+                                onItemClick = onStopSelected,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            if (viableState.isAdEnabled) {
+                                BannerAd(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(
+                                            start = WindowInsets.safeDrawing.asPaddingValues()
+                                                .calculateStartPadding(LayoutDirection.Ltr),
+                                            bottom = WindowInsets.safeDrawing.asPaddingValues()
+                                                .calculateBottomPadding(),
+                                        ),
+                                )
+                            }
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth()) {
+                VerticalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                )
+                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     ViableMap(
                         shouldMoveCamera = shouldMoveCamera,
                         selectedTrain = selectedTrain,
@@ -200,15 +262,40 @@ fun MainScreen(
                         timeRemaining = timeRemaining,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
-                            .padding(top = innerPadding.calculateTopPadding())
-                            .padding(8.dp)
                             .padding(
-                                end = innerPadding.calculateEndPadding(LayoutDirection.Ltr),
-                                bottom = innerPadding.calculateBottomPadding(),
+                                top = innerPadding.calculateTopPadding() + 12.dp,
+                                end = innerPadding.calculateEndPadding(LayoutDirection.Ltr) + 12.dp,
                             ),
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsActionButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(48.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shadowElevation = 1.dp,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f),
+        ),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(Res.drawable.round_settings_24),
+                contentDescription = stringResource(Res.string.settings),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }

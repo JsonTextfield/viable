@@ -25,4 +25,19 @@
     <string name="about">About</string>
     <string name="version">Version %1$s (%2$s)</string>
     <string name="build_number">Build number</string>
+    <string name="select_train">Select train</string>
+    <string name="search_trains">Search by train # or city</string>
+    <string name="clear_search">Clear search</string>
+    <string name="no_trains_found">No matching trains</string>
+    <string name="loading_trains">Locating live trains…</string>
+    <string name="live">Live</string>
+    <string name="on_time">On time</string>
+    <string name="delayed_minutes">+%1$d min</string>
+    <string name="early_minutes">%1$d min early</string>
+    <string name="next_label">Next</string>
+    <string name="preferences">Preferences</string>
+    <string name="active_trains_count">%1$d active</string>
+    <string name="stops_progress">%1$d of %2$d stops</string>
+    <string name="refresh_countdown">%1$ds</string>
+    <string name="service_alert">Service Alert</string>
 </resources>
