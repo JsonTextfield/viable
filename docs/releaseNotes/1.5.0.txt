@@ -1,0 +1,13 @@
+English:
+• Refreshed the app's look and theme with clearer train status indicators, stop progress, and a streamlined Settings screen
+• Added search to the train picker so you can quickly find trains by train number or city
+• Redesigned train and station markers on the map for better visibility
+• Tapping a station on the map now automatically scrolls the stops list to that station
+• Added a manual refresh button and last-updated time to the iOS home screen widget
+
+Français:
+• Nouvelle interface et thème modernisé avec indicateurs d'état plus clairs, progression des arrêts et écran Paramètres simplifié
+• Recherche ajoutée au sélecteur pour trouver rapidement un train par numéro ou par ville
+• Nouveaux marqueurs de trains et de gares sur la carte pour une meilleure lisibilité
+• Toucher une gare sur la carte fait défiler automatiquement la liste des arrêts jusqu'à elle
+• Bouton d'actualisation et heure de mise à jour ajoutés au widget iOS
