@@ -1,5 +1,7 @@
 package com.jsontextfield.viable.ui.components
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -9,12 +11,16 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.JointType
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
@@ -22,7 +28,7 @@ import com.google.android.gms.maps.model.RoundCap
 import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MarkerComposable
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
@@ -30,12 +36,18 @@ import com.jsontextfield.viable.data.database.entities.Shape
 import com.jsontextfield.viable.data.database.entities.Station
 import com.jsontextfield.viable.ui.model.ThemeMode
 import com.jsontextfield.viable.ui.model.Train
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.apache.commons.text.StringEscapeUtils
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 import viable.composeapp.generated.resources.Res
 import viable.composeapp.generated.resources.arrived
 import viable.composeapp.generated.resources.departed
 import viable.composeapp.generated.resources.next_stop
+
+private const val MARKER_IMAGE_SCALE = 3f
+private const val MARKER_IMAGE_SIZE_PX = 200f
 
 @Composable
 actual fun ViableMap(
@@ -58,6 +70,9 @@ actual fun ViableMap(
             )
         }
     }
+
+    val trainBitmap = rememberMarkerBitmap("files/train.png")
+    val stationBitmap = rememberMarkerBitmap("files/station.png")
 
     val isDarkMap = theme == ThemeMode.DARK || (theme == ThemeMode.DEFAULT && isSystemInDarkTheme())
     val mapColorScheme = if (isDarkMap) ComposeMapColorScheme.DARK else ComposeMapColorScheme.LIGHT
@@ -93,6 +108,13 @@ actual fun ViableMap(
                 .calculateEndPadding(LayoutDirection.Ltr),
         ),
     ) {
+        val trainIcon = remember(trainBitmap) {
+            trainBitmap?.let { BitmapDescriptorFactory.fromBitmap(it) }
+        }
+        val stationIcon = remember(stationBitmap) {
+            stationBitmap?.let { BitmapDescriptorFactory.fromBitmap(it) }
+        }
+
         selectedTrain?.let { train ->
             if (routePoints.isNotEmpty()) {
                 Polyline(
@@ -114,7 +136,7 @@ actual fun ViableMap(
                     zIndex = 0.5f,
                 )
             }
-            if (train.lat != null && train.lng != null) {
+            if (train.lat != null && train.lng != null && trainIcon != null) {
                 val trainMarkerState = rememberUpdatedMarkerState(
                     position = LatLng(train.lat, train.lng),
                 )
@@ -127,39 +149,58 @@ actual fun ViableMap(
                         StringEscapeUtils.unescapeHtml4(train.nextStop?.eta ?: ""),
                     )
                 }
-                MarkerComposable(
-                    keys = arrayOf(train.routeNumber),
+                Marker(
                     state = trainMarkerState,
-                    anchor = Offset(0.5f, 0.94f),
+                    icon = trainIcon,
                     title = selectedTrain.name,
                     snippet = snippet,
                     zIndex = 2f,
-                ) {
-                    TrainMapMarker(routeNumber = train.routeNumber)
-                }
+                )
             }
         }
-        selectedStation?.let { station ->
+        if (selectedStation != null && stationIcon != null) {
             val stationMarkerState = rememberUpdatedMarkerState(
-                position = LatLng(station.lat, station.lon),
+                position = LatLng(selectedStation.lat, selectedStation.lon),
             )
             val stationTitle = selectedTrain?.times
-                ?.firstOrNull { stop -> stop.code == station.code }
+                ?.firstOrNull { stop -> stop.code == selectedStation.code }
                 ?.name
-                ?: station.name
-            MarkerComposable(
-                keys = arrayOf(station.code),
+                ?: selectedStation.name
+            Marker(
                 state = stationMarkerState,
-                anchor = Offset(0.5f, 0.94f),
+                icon = stationIcon,
                 title = stationTitle,
                 zIndex = 1f,
                 onClick = {
-                    onStationMarkerClick(station)
+                    onStationMarkerClick(selectedStation)
                     false
                 },
-            ) {
-                StationMapMarker(stationCode = station.code)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalResourceApi::class)
+@Composable
+private fun rememberMarkerBitmap(resourcePath: String): Bitmap? {
+    val density = LocalDensity.current
+    val targetSizePx = remember(density) {
+        with(density) { (MARKER_IMAGE_SIZE_PX / MARKER_IMAGE_SCALE).dp.roundToPx() }
+    }
+    val bitmap by produceState<Bitmap?>(initialValue = null, resourcePath, targetSizePx) {
+        value = withContext(Dispatchers.IO) {
+            val bytes = Res.readBytes(resourcePath)
+            val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withContext null
+            if (decoded.width == targetSizePx && decoded.height == targetSizePx) {
+                decoded
+            } else {
+                Bitmap.createScaledBitmap(decoded, targetSizePx, targetSizePx, true).also { scaled ->
+                    if (scaled !== decoded) {
+                        decoded.recycle()
+                    }
+                }
             }
         }
     }
+    return bitmap
 }

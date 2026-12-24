@@ -148,7 +148,6 @@ fun MainScreen(
                     .fillMaxSize()
                     .padding(
                         top = innerPadding.calculateTopPadding(),
-                        bottom = innerPadding.calculateBottomPadding(),
                     ),
             ) {
                 Box(

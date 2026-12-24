@@ -31,9 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jsontextfield.viable.ui.theme.ViableThemeDefaults
-import org.jetbrains.compose.resources.stringResource
-import viable.composeapp.generated.resources.Res
-import viable.composeapp.generated.resources.refresh_countdown
 
 @Composable
 fun CountdownTimer(
@@ -107,13 +104,14 @@ fun CountdownTimer(
                 // Invisible two-digit placeholder locks the pill width so single-digit
                 // values stay right-aligned with leading space and never shift the indicator.
                 Text(
-                    text = stringResource(Res.string.refresh_countdown, 88),
+                    text = "00",
                     style = countdownTextStyle,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0f),
+                    textAlign = TextAlign.End,
                     maxLines = 1,
-                    modifier = Modifier.alpha(0f),
                 )
                 Text(
-                    text = stringResource(Res.string.refresh_countdown, seconds),
+                    text = seconds.toString(),
                     style = countdownTextStyle,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.End,
